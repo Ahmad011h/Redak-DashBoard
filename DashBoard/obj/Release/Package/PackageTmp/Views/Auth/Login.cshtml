@@ -1,0 +1,183 @@
+﻿@model DashBoard.Models.LoginViewModel
+@{
+    ViewBag.Title = "Login";
+    Layout = null;
+    var returnUrl = ViewBag.ReturnUrl as string ?? "";
+    var title = ViewBag.Title as string ?? "Dashboard";
+
+}
+
+@if (TempData["LoginError"] != null)
+{
+    <div class="alert alert-warning">@TempData["LoginError"]</div>
+}
+
+<style>
+    :root {
+        --bg: #f6f8fb;
+        --card: #fff;
+        --text: #0f172a;
+        --muted: #6b7280;
+        --brand: #2563eb;
+        --brand2: #4f46e5;
+        --border: #e5e7eb;
+        --danger: #dc2626
+    }
+
+    html, body {
+        height: 100%
+    }
+
+    body {
+        margin: 0;
+        background: var(--bg);
+        font-family: Segoe UI,Roboto,Arial
+    }
+
+    .wrap {
+        min-height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px
+    }
+
+    .card {
+        width: min(460px,92vw);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: 0 14px 36px rgba(15,23,42,.10);
+        padding: 26px
+    }
+
+    .title {
+        font-weight: 800;
+        margin-bottom: 6px
+    }
+
+    .sub {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 16px
+    }
+
+    label {
+        font-size: 13px;
+        font-weight: 700
+    }
+
+    .input {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font-size: 14px
+    }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--brand);
+            box-shadow: 0 0 0 4px rgba(37,99,235,.12)
+        }
+
+    .btn {
+        width: 100%;
+        margin-top: 10px;
+        background: linear-gradient(135deg,var(--brand),var(--brand2));
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-weight: 800;
+        cursor: pointer
+    }
+
+    .text-danger {
+        color: var(--danger) !important
+    }
+
+    .row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 12px
+    }
+
+    .actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 6px
+    }
+
+    .link {
+        font-size: 13px;
+        color: var(--brand)
+    }
+
+    /*   .validation-summary-errors {
+        background: #fee2e2;
+        border: 1px solid #fecaca;
+        color: #7f1d1d;
+        padding: 10px 12px;
+        border-radius: 10px;
+        margin-bottom: 12px
+    }*/
+</style>
+<head>
+    <link rel="shortcut icon" type="image/x-icon" href="~/Image/Redak-_1_.ico" />
+    <title>@title – @Dashboard.Resources.HomeTexts.Redak_Admin</title>
+
+</head>
+<div class="wrap">
+    <div class="card">
+        <div class="title">@Dashboard.Resources.HomeTexts.Welcome_back</div>
+        <div class="sub">@Dashboard.Resources.HomeTexts.Sign_in_with_your <b>@Dashboard.Resources.HomeTexts.email_or_phone</b> @Dashboard.Resources.HomeTexts.and_password</div>
+
+        @using (Html.BeginForm("Login", "Auth", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+            @Html.ValidationSummary(false, "", new { @class = "validation-summary-errors" })
+
+            <div class="row">
+                <label>@Dashboard.Resources.HomeTexts.Email_or_phone_</label>
+                @* Use type="text" so +9665… is accepted; no [EmailAddress] on the model *@
+                @Html.TextBoxFor(m => m.Email, new
+                {
+                    @class = "input",
+                    @type = "text",
+                    @placeholder = "name@domain.com or +9665xxxxxxx",
+                    autocomplete = "username",
+                    inputmode = "text"   // allow '+' easily; change to "tel" if you prefer
+                })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="row">
+                <label>@Dashboard.Resources.HomeTexts.Password</label>
+                @Html.PasswordFor(m => m.Password, new
+                {
+                    @class = "input",
+                    @placeholder = "••••••••",
+                    autocomplete = "current-password"
+                })
+                @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+            </div>
+
+            <button type="submit" class="btn">@Dashboard.Resources.HomeTexts.Login</button>
+
+            <div class="actions">
+                <span></span>
+                <a class="link" href="@Url.Action("Register","SIGNUP")">@Dashboard.Resources.HomeTexts.Create_an_account</a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts{
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/jqueryval")
+}

@@ -1,0 +1,8 @@
+﻿# .NET build artifacts
+bin/
+obj/
+
+# App data & secrets
+App_Data/
+firebase-key.json
+*.json

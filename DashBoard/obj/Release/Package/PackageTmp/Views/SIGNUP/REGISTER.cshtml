@@ -1,0 +1,352 @@
+﻿@model DashBoard.Models.SIGNUP
+@{
+    ViewBag.Title = "REGISTER";
+    Layout = null; // standalone page
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title – @Dashboard.Resources.HomeTexts.Redak_Admin</title>
+
+    <style>
+  :root{
+    --bg:#f6f8fb;
+    --card:#ffffff;
+    --text:#0f172a;
+    --muted:#6b7280;
+    --brand:#2563eb;
+    --brand2:#4f46e5;
+    --border:#e5e7eb;
+    --danger:#dc2626;
+    --ring:rgba(37,99,235,.14);
+  }
+
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol";
+    color:var(--text);
+  }
+
+  /* Shell */
+  .wrap{
+    min-height:100%;
+    display:flex; align-items:center; justify-content:center;
+    padding:32px 20px;
+    background:
+      radial-gradient(1200px 600px at -10% -10%, rgba(79,70,229,.08), transparent),
+      radial-gradient(1200px 600px at 110% 110%, rgba(37,99,235,.08), transparent);
+  }
+
+  /* Card */
+  .card{
+    width:min(980px, 96vw);
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:20px;
+    box-shadow: 0 20px 52px rgba(15,23,42,.10);
+    overflow:hidden;
+  }
+
+  /* Header with split layout */
+  .card-head{
+    display:grid; grid-template-columns: 1.2fr 1fr;
+    gap:0;
+    border-bottom:1px solid var(--border);
+    background:
+      linear-gradient( to right, rgba(37,99,235,.06), rgba(79,70,229,.06) ),
+      linear-gradient( 135deg, rgba(255,255,255,.85), rgba(255,255,255,.72) );
+  }
+  .hero{
+    padding:28px 28px 24px 28px;
+  }
+  .hero .badge{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12px; font-weight:700; color:#0b4cc9;
+    background:#eef5ff; border:1px solid #d8e7ff; padding:6px 10px; border-radius:999px;
+  }
+  .title{
+    margin:12px 0 6px; font-weight:900; letter-spacing:.2px; font-size:28px;
+  }
+  .sub{ color:var(--muted); font-size:14px; }
+
+  .hero-side{
+    padding:28px; display:flex; align-items:center; justify-content:center;
+  }
+  .hero-box{
+    background:#fff; border:1px dashed #d8def0; border-radius:14px; padding:14px 16px; max-width:360px;
+  }
+  .hero-box b{ color:#0b4cc9; }
+  .hero-list{
+    margin:10px 0 0 0; padding-left:18px; color:var(--muted);
+  }
+  .hero-list li{ margin:4px 0 }
+
+  .card-body{ padding:26px 28px 24px; }
+
+  /* Validation */
+  .text-danger{ color:var(--danger)!important; }
+  /*.validation-summary-errors{
+    background:#fee2e2; border:1px solid #fecaca; color:#7f1d1d;
+    padding:12px 14px; border-radius:12px; margin-bottom:16px;
+  }*/
+
+  /* Form grid */
+  .form-grid{
+    display:grid; grid-template-columns: 1fr 1fr; gap:16px;
+  }
+  .form-row{
+    background:#fafafa; border:1px solid var(--border);
+    border-radius:14px; padding:16px;
+  }
+
+  /* Floating label input group */
+  .field{
+    position:relative; margin:0;
+  }
+  .input, .select{
+    width:100%; font-size:14px; color:var(--text);
+    background:#fff; border:1px solid var(--border); border-radius:12px;
+    padding:20px 7px 8px; outline:none; transition:.15s border, .15s box-shadow, .04s transform;
+  }
+  .select{ padding:16px 14px; }
+  .input:focus, .select:focus{ border-color:var(--brand); box-shadow:0 0 0 6px var(--ring); }
+
+  .label{
+    position:absolute; left:12px; top:10px; font-size:12px; color:var(--muted);
+    padding:0 6px; background:#fff; transform:translateY(-50%);
+    pointer-events:none;
+  }
+
+  /* Phone inline group */
+  .inline{
+    display:grid; grid-template-columns: 200px 1fr; gap:10px;
+  }
+  .hint{ color:var(--muted); font-size:12px; margin-top:6px; }
+  .e164{ color:#0b4cc9; font-weight:800; font-size:12px; margin-top:6px; display:none; }
+
+  /* Actions */
+  .actions{
+    display:flex; gap:12px; justify-content:flex-end; margin-top:10px;
+  }
+  .btn{
+    appearance:none; border:none; cursor:pointer;
+    padding:12px 16px; border-radius:12px; font-weight:800; letter-spacing:.3px;
+    transition: transform .05s ease, filter .16s ease;
+  }
+  .btn:active{ transform: translateY(1px) }
+  .btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg, var(--brand), var(--brand2));
+    box-shadow:0 16px 32px rgba(37,99,235,.26);
+  }
+  .btn-primary:hover{ filter:brightness(1.03); }
+  .btn-ghost{
+    background:#f1f5f9; color:#0f172a; border:1px solid var(--border);
+  }
+
+  /* Footer links */
+  .foot-links{
+    margin-top:10px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; color:var(--muted);
+  }
+  .foot-links a{ color:#0b4cc9; text-decoration:none }
+  .foot-links a:hover{ text-decoration:underline }
+
+  /* Responsive */
+  @@media (max-width: 920px){
+    .card-head{ grid-template-columns: 1fr; }
+    .hero-side{ order:2 }
+    .form-grid{ grid-template-columns: 1fr; }
+    .inline{ grid-template-columns: 1fr; }
+  }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="card">
+            <!-- Header -->
+            <div class="card-head">
+                <div class="hero">
+                    <div class="badge">@Dashboard.Resources.HomeTexts.Create_your_provider_account</div>
+                    <div class="title">@Dashboard.Resources.HomeTexts.Join_Redak</div>
+                    <div class="sub">@Dashboard.Resources.HomeTexts.Sign_up_with_your_email_and_phone__You_ll_complete_your_profile_next_</div>
+                </div>
+                <div class="hero-side">
+                    <div class="hero-box">
+                        <div><b>@Dashboard.Resources.HomeTexts.What_you_ll_get</b></div>
+                        <ul class="hero-list">
+                            <li>@Dashboard.Resources.HomeTexts.Manage_estates_and_posts</li>
+                            <li>@Dashboard.Resources.HomeTexts.Handle_bookings___QR_check_ins</li>
+                            <li>@Dashboard.Resources.HomeTexts.Team_access_with_PINs</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="card-body">
+                @using (Html.BeginForm("REGISTER", "SIGNUP", FormMethod.Post, new { id = "regform", novalidate = "novalidate" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(false, "", new { @class = "validation-summary-errors" })
+                    @Html.HiddenFor(m => m.Id)
+
+                    
+                        // Middle East country codes (same as before)
+                        var meCountries = new[]
+                        {
+                    new { Name="Saudi Arabia",         Dial="+966" },
+                    new { Name="United Arab Emirates", Dial="+971" },
+                    new { Name="Qatar",                Dial="+974" },
+                    new { Name="Kuwait",               Dial="+965" },
+                    new { Name="Bahrain",              Dial="+973" },
+                    new { Name="Oman",                 Dial="+968" },
+                    new { Name="Jordan",               Dial="+962" },
+                    new { Name="Egypt",                Dial="+20"  },
+                    new { Name="Lebanon",              Dial="+961" },
+                    new { Name="Iraq",                 Dial="+964" },
+                    new { Name="Syria",                Dial="+963" },
+                    new { Name="Yemen",                Dial="+967" },
+                    new { Name="Palestine",            Dial="+970" }
+                };
+                        var defaultDial = "+966";
+                    
+
+                    <div class="form-grid">
+                        <!-- Email -->
+                        <div class="form-row">
+                            <div class="field">
+                                @Html.TextBoxFor(m => m.Email, new { @class = "input", @type = "email", autocomplete = "email", placeholder = " " })
+                                <label class="label">@Dashboard.Resources.HomeTexts.Email</label>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger", style = "margin-top:6px;display:block;" })
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="form-row">
+                            <div class="inline">
+                                <div class="field">
+                                    <select name="PhoneCountry" class="select" aria-label="Country code">
+                                        @foreach (var c in meCountries)
+                                        {
+                                            <option value="@c.Dial" @(c.Dial == defaultDial ? "selected" : null)>@c.Name (@c.Dial)</option>
+                                        }
+                                    </select>
+                                    <label class="label">@Dashboard.Resources.HomeTexts.Country_code</label>
+                                </div>
+                                <div class="field">
+                                    <input type="tel"
+                                           name="PhoneLocal"
+                                           class="input"
+                                           inputmode="numeric"
+                                           pattern="[0-9]*"
+                                           maxlength="12"
+                                           placeholder=" ">
+                                    <label class="label">@Dashboard.Resources.HomeTexts.Local_phone__omit_leading_0_</label>
+                                </div>
+                            </div>
+                            <div class="hint">@Dashboard.Resources.HomeTexts.Example__KSA__ <code>+966</code> + <code>55123456</code></div>
+                            <div id="e164Preview" class="e164"></div>
+                            @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "text-danger", style = "margin-top:6px;display:block;" })
+                        </div>
+
+                        <!-- Password -->
+                        <div class="form-row">
+                            <div class="field">
+                                @Html.PasswordFor(m => m.Password, new { @class = "input", placeholder = " ", autocomplete = "new-password" })
+                                <label class="label">@Dashboard.Resources.HomeTexts.Password</label>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger", style = "margin-top:6px;display:block;" })
+                        </div>
+
+                        <!-- Agent Code -->
+                        <div class="form-row">
+                            <div class="field">
+                                @Html.TextBoxFor(m => m.AgentCode, new { @class = "input", placeholder = " " })
+                                <label class="label">@Dashboard.Resources.HomeTexts.Agent_Code__optional_</label>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.AgentCode, "", new { @class = "text-danger", style = "margin-top:6px;display:block;" })
+                        </div>
+
+                        <!-- Terms -->
+                        <div class="form-row" style="grid-column:1/-1;">
+                            <label style="display:flex; gap:10px; align-items:center;">
+                                @Html.CheckBoxFor(m => m.AcceptedTermsAndConditions, new { @style = "width:18px;height:18px;" })
+                                <span>@Dashboard.Resources.HomeTexts.I_accept_the <a href="https://redakapp.com/terms-%26-conditions" target="_blank" rel="noopener">@Dashboard.Resources.HomeTexts.Terms___Conditions</a> @Dashboard.Resources.HomeTexts.and_the <a href="https://redakapp.com/privacy-policy" target="_blank" rel="noopener">@Dashboard.Resources.HomeTexts.Privacy_Policy</a>.</span>
+                            </label>
+                            @Html.ValidationMessageFor(m => m.AcceptedTermsAndConditions, "", new { @class = "text-danger", style = "margin-top:6px;display:block;" })
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="actions">
+                        <a href="@Url.Action("Index","SIGNUP")" class="btn btn-ghost">@Dashboard.Resources.HomeTexts.Cancel</a>
+                        <button type="submit" class="btn btn-primary">@Dashboard.Resources.HomeTexts.Create_account</button>
+                    </div>
+
+                    <div class="foot-links">
+                        <span>@Dashboard.Resources.HomeTexts.Already_have_an_account_</span>
+                        <a href="@Url.Action("Login","Auth")">@Dashboard.Resources.HomeTexts.Login</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @section Scripts{
+        @Scripts.Render("~/bundles/jquery")
+        @Scripts.Render("~/bundles/jqueryval")
+
+        <script>
+            (function () {
+                const frm = document.getElementById("regform");
+                if (!frm) return;
+
+                const sel = frm.querySelector("select[name=PhoneCountry]");
+                const local = frm.querySelector("input[name=PhoneLocal]");
+                const prev = document.getElementById("e164Preview");
+
+                function digits(s) { return (s || "").replace(/\D+/g, ""); }
+
+                function normalizeLocal(s) {
+                    s = digits(s);
+                    // remove single or leading zeros
+                    if (s.startsWith("0")) s = s.replace(/^0+/, "");
+                    return s;
+                }
+
+                function normDial(code) {
+                    code = (code || "").trim();
+                    const d = digits(code);
+                    return d ? ("+" + d) : "";
+                }
+
+                function updatePreview() {
+                    const d = normDial(sel ? sel.value : "");
+                    const l = normalizeLocal(local ? local.value : "");
+                    if (d && l) {
+                        prev.style.display = "block";
+                        prev.textContent = "Will be saved as: " + d + l;
+                    } else {
+                        prev.style.display = "none";
+                        prev.textContent = "";
+                    }
+                }
+
+                if (sel) sel.addEventListener("change", updatePreview);
+                if (local) local.addEventListener("input", updatePreview);
+                updatePreview();
+
+                frm.addEventListener("submit", function () {
+                    if (local) local.value = normalizeLocal(local.value);
+                    updatePreview();
+                });
+            })();
+        </script>
+    }
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Ignore build folders
+bin/
+obj/
+
+# Ignore Firebase secret
+App_Data/firebase-key.json

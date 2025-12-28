@@ -1,0 +1,324 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+https://go.microsoft.com/fwlink/?LinkID=208121. 
+-->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <_PublishTargetUrl>C:\Users\A_Hma\OneDrive\Desktop\Dash</_PublishTargetUrl>
+    <History>True|2025-12-21T09:50:00.1840962Z;True|2025-12-08T12:04:41.0007771+03:00;True|2025-11-24T11:29:26.4905905+03:00;True|2025-11-11T12:50:38.4124724+03:00;True|2025-11-06T17:34:48.7841819+03:00;</History>
+  </PropertyGroup>
+  <ItemGroup>
+    <File Include="App_Data/firebase-key.json">
+      <publishTime>10/12/2025 15:51:42</publishTime>
+    </File>
+    <File Include="bin/Antlr3.Runtime.dll">
+      <publishTime>09/10/2013 16:29:20</publishTime>
+    </File>
+    <File Include="bin/Antlr3.Runtime.pdb">
+      <publishTime>09/10/2013 16:29:20</publishTime>
+    </File>
+    <File Include="bin/ar/DashBoard.resources.dll">
+      <publishTime>12/21/2025 12:49:57</publishTime>
+    </File>
+    <File Include="bin/DashBoard.dll">
+      <publishTime>12/21/2025 12:49:57</publishTime>
+    </File>
+    <File Include="bin/DashBoard.pdb">
+      <publishTime>12/21/2025 12:49:57</publishTime>
+    </File>
+    <File Include="bin/FirebaseAdmin.dll">
+      <publishTime>09/08/2025 21:18:34</publishTime>
+    </File>
+    <File Include="bin/Google.Api.Gax.dll">
+      <publishTime>09/25/2024 19:41:46</publishTime>
+    </File>
+    <File Include="bin/Google.Api.Gax.pdb">
+      <publishTime>09/25/2024 19:41:46</publishTime>
+    </File>
+    <File Include="bin/Google.Api.Gax.Rest.dll">
+      <publishTime>09/25/2024 19:41:48</publishTime>
+    </File>
+    <File Include="bin/Google.Api.Gax.Rest.pdb">
+      <publishTime>09/25/2024 19:41:48</publishTime>
+    </File>
+    <File Include="bin/Google.Apis.Auth.dll">
+      <publishTime>06/09/2025 22:26:16</publishTime>
+    </File>
+    <File Include="bin/Google.Apis.Auth.Mvc.dll">
+      <publishTime>09/05/2023 13:31:14</publishTime>
+    </File>
+    <File Include="bin/Google.Apis.Auth.Mvc.pdb">
+      <publishTime>09/05/2023 13:31:14</publishTime>
+    </File>
+    <File Include="bin/Google.Apis.Auth.pdb">
+      <publishTime>06/09/2025 22:26:16</publishTime>
+    </File>
+    <File Include="bin/Google.Apis.Core.dll">
+      <publishTime>06/09/2025 22:26:14</publishTime>
+    </File>
+    <File Include="bin/Google.Apis.Core.pdb">
+      <publishTime>06/09/2025 22:26:14</publishTime>
+    </File>
+    <File Include="bin/Google.Apis.dll">
+      <publishTime>06/09/2025 22:26:14</publishTime>
+    </File>
+    <File Include="bin/Google.Apis.pdb">
+      <publishTime>06/09/2025 22:26:14</publishTime>
+    </File>
+    <File Include="bin/Google.Apis.Storage.v1.dll">
+      <publishTime>03/04/2025 12:06:38</publishTime>
+    </File>
+    <File Include="bin/Google.Apis.Storage.v1.pdb">
+      <publishTime>03/04/2025 12:06:38</publishTime>
+    </File>
+    <File Include="bin/Google.Cloud.Storage.V1.dll">
+      <publishTime>04/25/2025 12:12:14</publishTime>
+    </File>
+    <File Include="bin/Google.Cloud.Storage.V1.pdb">
+      <publishTime>04/25/2025 12:12:14</publishTime>
+    </File>
+    <File Include="bin/Microsoft.Bcl.AsyncInterfaces.dll">
+      <publishTime>11/19/2025 18:26:36</publishTime>
+    </File>
+    <File Include="bin/Microsoft.Extensions.DependencyInjection.Abstractions.dll">
+      <publishTime>11/19/2025 18:31:22</publishTime>
+    </File>
+    <File Include="bin/Microsoft.Extensions.Localization.Abstractions.dll">
+      <publishTime>11/19/2025 19:22:50</publishTime>
+    </File>
+    <File Include="bin/Microsoft.Extensions.Logging.Abstractions.dll">
+      <publishTime>11/19/2025 18:34:08</publishTime>
+    </File>
+    <File Include="bin/Microsoft.Extensions.Options.dll">
+      <publishTime>11/19/2025 18:33:14</publishTime>
+    </File>
+    <File Include="bin/Microsoft.Extensions.Primitives.dll">
+      <publishTime>11/19/2025 18:26:54</publishTime>
+    </File>
+    <File Include="bin/Microsoft.Web.Infrastructure.dll">
+      <publishTime>07/25/2012 11:48:56</publishTime>
+    </File>
+    <File Include="bin/Newtonsoft.Json.dll">
+      <publishTime>03/08/2023 10:09:56</publishTime>
+    </File>
+    <File Include="bin/QRCoder.dll">
+      <publishTime>10/09/2025 13:18:06</publishTime>
+    </File>
+    <File Include="bin/System.Buffers.dll">
+      <publishTime>03/19/2025 23:55:38</publishTime>
+    </File>
+    <File Include="bin/System.Collections.Immutable.dll">
+      <publishTime>10/31/2023 18:04:34</publishTime>
+    </File>
+    <File Include="bin/System.Diagnostics.DiagnosticSource.dll">
+      <publishTime>11/19/2025 18:28:12</publishTime>
+    </File>
+    <File Include="bin/System.Memory.dll">
+      <publishTime>04/04/2025 02:00:54</publishTime>
+    </File>
+    <File Include="bin/System.Numerics.Vectors.dll">
+      <publishTime>03/19/2025 23:55:42</publishTime>
+    </File>
+    <File Include="bin/System.Runtime.CompilerServices.Unsafe.dll">
+      <publishTime>04/04/2025 02:00:52</publishTime>
+    </File>
+    <File Include="bin/System.Threading.Tasks.Extensions.dll">
+      <publishTime>04/04/2025 02:00:52</publishTime>
+    </File>
+    <File Include="bin/System.ValueTuple.dll">
+      <publishTime>05/15/2018 16:29:52</publishTime>
+    </File>
+    <File Include="bin/System.Web.Helpers.dll">
+      <publishTime>05/28/2022 02:41:54</publishTime>
+    </File>
+    <File Include="bin/System.Web.Mvc.dll">
+      <publishTime>05/28/2022 02:42:20</publishTime>
+    </File>
+    <File Include="bin/System.Web.Optimization.dll">
+      <publishTime>02/11/2014 15:26:04</publishTime>
+    </File>
+    <File Include="bin/System.Web.Razor.dll">
+      <publishTime>05/28/2022 02:42:06</publishTime>
+    </File>
+    <File Include="bin/System.Web.WebPages.Deployment.dll">
+      <publishTime>05/28/2022 02:42:46</publishTime>
+    </File>
+    <File Include="bin/System.Web.WebPages.dll">
+      <publishTime>05/28/2022 02:42:16</publishTime>
+    </File>
+    <File Include="bin/System.Web.WebPages.Razor.dll">
+      <publishTime>05/28/2022 02:42:50</publishTime>
+    </File>
+    <File Include="bin/WebGrease.dll">
+      <publishTime>01/23/2014 13:57:34</publishTime>
+    </File>
+    <File Include="Content/bootstrap-theme.css">
+      <publishTime>09/10/2025 13:51:21</publishTime>
+    </File>
+    <File Include="Content/bootstrap-theme.css.map">
+      <publishTime>09/10/2025 13:51:21</publishTime>
+    </File>
+    <File Include="Content/bootstrap-theme.min.css">
+      <publishTime>09/10/2025 13:51:21</publishTime>
+    </File>
+    <File Include="Content/bootstrap-theme.min.css.map">
+      <publishTime>09/10/2025 13:51:21</publishTime>
+    </File>
+    <File Include="Content/bootstrap.css">
+      <publishTime>09/10/2025 13:51:21</publishTime>
+    </File>
+    <File Include="Content/bootstrap.css.map">
+      <publishTime>09/10/2025 13:51:21</publishTime>
+    </File>
+    <File Include="Content/bootstrap.min.css">
+      <publishTime>09/10/2025 13:51:21</publishTime>
+    </File>
+    <File Include="Content/bootstrap.min.css.map">
+      <publishTime>09/10/2025 13:51:21</publishTime>
+    </File>
+    <File Include="Content/Site.css">
+      <publishTime>09/10/2025 13:50:04</publishTime>
+    </File>
+    <File Include="favicon.ico">
+      <publishTime>09/10/2025 13:50:04</publishTime>
+    </File>
+    <File Include="fonts/glyphicons-halflings-regular.eot">
+      <publishTime>09/10/2025 13:51:21</publishTime>
+    </File>
+    <File Include="fonts/glyphicons-halflings-regular.svg">
+      <publishTime>09/10/2025 13:51:20</publishTime>
+    </File>
+    <File Include="fonts/glyphicons-halflings-regular.ttf">
+      <publishTime>09/10/2025 13:51:20</publishTime>
+    </File>
+    <File Include="fonts/glyphicons-halflings-regular.woff">
+      <publishTime>09/10/2025 13:51:20</publishTime>
+    </File>
+    <File Include="fonts/glyphicons-halflings-regular.woff2">
+      <publishTime>09/10/2025 13:51:20</publishTime>
+    </File>
+    <File Include="Global.asax">
+      <publishTime>09/10/2025 13:50:04</publishTime>
+    </File>
+    <File Include="Image/favicon-16.jpg">
+      <publishTime>10/12/2025 12:09:28</publishTime>
+    </File>
+    <File Include="Image/favicon-32.jpg">
+      <publishTime>10/12/2025 12:09:28</publishTime>
+    </File>
+    <File Include="Image/favicon.svg">
+      <publishTime>10/12/2025 12:08:22</publishTime>
+    </File>
+    <File Include="Image/Redak-_1_.ico">
+      <publishTime>10/12/2025 14:11:14</publishTime>
+    </File>
+    <File Include="Scripts/bootstrap.js">
+      <publishTime>09/10/2025 13:51:20</publishTime>
+    </File>
+    <File Include="Scripts/bootstrap.min.js">
+      <publishTime>09/10/2025 13:51:20</publishTime>
+    </File>
+    <File Include="Scripts/jquery-3.4.1.js">
+      <publishTime>09/10/2025 13:51:22</publishTime>
+    </File>
+    <File Include="Scripts/jquery-3.4.1.min.js">
+      <publishTime>09/10/2025 13:51:22</publishTime>
+    </File>
+    <File Include="Scripts/jquery-3.4.1.min.map">
+      <publishTime>09/10/2025 13:51:22</publishTime>
+    </File>
+    <File Include="Scripts/jquery-3.4.1.slim.js">
+      <publishTime>09/10/2025 13:51:22</publishTime>
+    </File>
+    <File Include="Scripts/jquery-3.4.1.slim.min.js">
+      <publishTime>09/10/2025 13:51:22</publishTime>
+    </File>
+    <File Include="Scripts/jquery-3.4.1.slim.min.map">
+      <publishTime>09/10/2025 13:51:22</publishTime>
+    </File>
+    <File Include="Scripts/jquery.validate.js">
+      <publishTime>09/10/2025 13:51:35</publishTime>
+    </File>
+    <File Include="Scripts/jquery.validate.min.js">
+      <publishTime>09/10/2025 13:51:35</publishTime>
+    </File>
+    <File Include="Scripts/jquery.validate.unobtrusive.js">
+      <publishTime>09/10/2025 13:51:36</publishTime>
+    </File>
+    <File Include="Scripts/jquery.validate.unobtrusive.min.js">
+      <publishTime>09/10/2025 13:51:36</publishTime>
+    </File>
+    <File Include="Scripts/modernizr-2.8.3.js">
+      <publishTime>09/10/2025 13:51:33</publishTime>
+    </File>
+    <File Include="Views/Access/ManagePins.cshtml">
+      <publishTime>12/14/2025 12:22:34</publishTime>
+    </File>
+    <File Include="Views/Access/Select.cshtml">
+      <publishTime>12/14/2025 12:30:39</publishTime>
+    </File>
+    <File Include="Views/Auth/Login.cshtml">
+      <publishTime>12/14/2025 10:40:48</publishTime>
+    </File>
+    <File Include="Views/Bookings/Index.cshtml">
+      <publishTime>12/14/2025 12:42:28</publishTime>
+    </File>
+    <File Include="Views/CheckIn/Generate.cshtml">
+      <publishTime>12/14/2025 13:07:56</publishTime>
+    </File>
+    <File Include="Views/CheckIn/Index.cshtml">
+      <publishTime>12/16/2025 11:53:12</publishTime>
+    </File>
+    <File Include="Views/CheckIn/View.cshtml">
+      <publishTime>12/16/2025 11:56:18</publishTime>
+    </File>
+    <File Include="Views/Estates/Create.cshtml">
+      <publishTime>12/17/2025 13:25:14</publishTime>
+    </File>
+    <File Include="Views/Estates/Details.cshtml">
+      <publishTime>12/21/2025 12:45:17</publishTime>
+    </File>
+    <File Include="Views/Estates/Edit.cshtml">
+      <publishTime>12/08/2025 12:23:14</publishTime>
+    </File>
+    <File Include="Views/Estates/Index.cshtml">
+      <publishTime>12/21/2025 12:49:06</publishTime>
+    </File>
+    <File Include="Views/Home/Index.cshtml">
+      <publishTime>12/14/2025 10:32:11</publishTime>
+    </File>
+    <File Include="Views/Posts/Create.cshtml">
+      <publishTime>10/27/2025 13:37:34</publishTime>
+    </File>
+    <File Include="Views/Posts/Index.cshtml">
+      <publishTime>10/22/2025 14:21:10</publishTime>
+    </File>
+    <File Include="Views/Profile/Complete.cshtml">
+      <publishTime>09/17/2025 12:48:15</publishTime>
+    </File>
+    <File Include="Views/Settings/Index.cshtml">
+      <publishTime>10/01/2025 13:39:44</publishTime>
+    </File>
+    <File Include="Views/Shared/Error.cshtml">
+      <publishTime>09/10/2025 13:50:04</publishTime>
+    </File>
+    <File Include="Views/Shared/_Layout.cshtml">
+      <publishTime>12/14/2025 10:22:57</publishTime>
+    </File>
+    <File Include="Views/SIGNUP/Create.cshtml">
+      <publishTime>09/11/2025 14:59:28</publishTime>
+    </File>
+    <File Include="Views/SIGNUP/REGISTER.cshtml">
+      <publishTime>12/14/2025 11:03:02</publishTime>
+    </File>
+    <File Include="Views/Web.config">
+      <publishTime>12/11/2025 14:21:41</publishTime>
+    </File>
+    <File Include="Views/_ViewStart.cshtml">
+      <publishTime>09/10/2025 13:50:04</publishTime>
+    </File>
+    <File Include="Web.config">
+      <publishTime>12/21/2025 12:49:59</publishTime>
+    </File>
+  </ItemGroup>
+</Project>

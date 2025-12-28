@@ -1,0 +1,78 @@
+﻿@using DashBoard.Models
+@{
+    ViewBag.Title = "Create Post";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var estates = ViewBag.MyEstates as IEnumerable<Estate>
+                      ?? Enumerable.Empty<Estate>();
+    var bucket = (string)(ViewBag.Bucket ?? "dmbook-db210.appspot.com");
+}
+<div class="card p-3 p-md-4 shadow-sm">
+    <h3 class="mb-3">Create Post</h3>
+
+    @using (Html.BeginForm("Create", "Posts", FormMethod.Post, new { enctype = "multipart/form-data", @class = "row g-3" }))
+    {
+        @Html.AntiForgeryToken()
+
+        var pre = ViewBag.PreSelected;
+
+
+        if (pre != null)
+        {
+            <input type="hidden" name="EstateID" value="@pre.id" />
+            <input type="hidden" name="EstateType" value="@pre.cat" />
+            <div class="mb-3">
+                <label class="form-label fw-bold">Estate</label>
+                <div class="form-control-plaintext">@pre.label</div>
+            </div>
+        }
+        else
+        {
+            <!-- keep your existing estate <select> block exactly as it is -->
+            <div class="col-12">
+                <label class="form-label fw-bold">Post as (Estate)</label>
+                <select id="EstateSelect" name="EstateID" class="form-select" required>
+                    <option value="">-- select --</option>
+                    @foreach (var e in estates)
+                    {
+                        var displayName = string.IsNullOrWhiteSpace(e.NameAr) ? e.NameEn : e.NameAr;
+                        <option value="@e.IDEstate" data-cat="@e.Category" data-name="@displayName">
+                            @e.Category #@e.IDEstate — @displayName
+                        </option>
+                    }
+                </select>
+                <input type="hidden" name="EstateType" id="EstateType" />
+                <input type="hidden" name="Username" id="Username" />
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-bold">Description</label>
+                <textarea name="Description" class="form-control" rows="3" placeholder="Write something..."></textarea>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-bold">Media</label>
+                <input type="file" name="MediaFiles" multiple accept="image/*,video/*" class="form-control" />
+                <div class="form-text">
+                    Images saved under <code>gs://@bucket/post_images/&lt;postId&gt;/</code>, videos under <code>gs://@bucket/post_videos/&lt;postId&gt;/</code>
+                </div>
+            </div>
+
+            <div class="col-12 d-flex gap-2">
+                <button class="btn btn-primary px-4" type="submit">Publish</button>
+                <a class="btn btn-outline-secondary" href="@Url.Action("Index")">Cancel</a>
+            </div>
+        }
+
+    }
+
+</div>
+
+@section Scripts{
+    <script>
+        document.getElementById('EstateSelect').addEventListener('change', function () {
+            const o = this.selectedOptions[0];
+            document.getElementById('EstateType').value = o ? o.getAttribute('data-cat') : '';
+            document.getElementById('Username').value = o ? o.getAttribute('data-name') : '';
+        });
+    </script>
+}

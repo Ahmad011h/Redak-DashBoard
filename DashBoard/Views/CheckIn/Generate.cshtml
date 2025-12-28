@@ -1,0 +1,93 @@
+﻿@model DashBoard.Models.GenerateQrViewModel
+@{
+    ViewBag.Title = "Entry QR Code";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var selectedId = Model.SelectedEstateId ?? "";
+    var canShowQr = Model.HasQr;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div> 
+        <h3 class="m-0 fw-bold">@Dashboard.Resources.HomeTexts.Entry_QR_Code</h3>
+        <div class="text-muted small">
+            @Dashboard.Resources.HomeTexts.Choose_an_estate_and_a_QR_will_appear__Customer_scans_it_in_the_app_
+            <br />
+            Restaurant / Coffee → 3 hours. Hotel → 1 day.
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- LEFT -->
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <div class="fw-semibold mb-2">@Dashboard.Resources.HomeTexts._1__Choose_estate</div>
+            @using (Html.BeginForm("Generate", "CheckIn", FormMethod.Get, new { @class = "mb-3" }))
+            {
+        <label class="form-label small text-muted">@Dashboard.Resources.HomeTexts.Estate</label>
+                <select name="estateId" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- @Dashboard.Resources.HomeTexts.select --</option>
+                    @foreach (var e in Model.Estates)
+                    {
+                        <option value="@e.Id" @(e.Id == selectedId ? "selected" : "")>@e.Label</option>
+                    }
+                </select>
+            }
+        </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="col-lg-8">
+        <div class="card p-3 d-flex gap-3 flex-column flex-md-row align-items-start">
+            @if (!canShowQr)
+            {
+            <div class="text-muted small">
+                @Dashboard.Resources.HomeTexts.Pick_an_estate_to_generate_its_QR
+            </div>
+            }
+            else
+            {
+                <div class="text-center" style="min-width:240px">
+                    <div class="border rounded p-3 bg-white shadow-sm d-inline-block">
+                        <img src="@Model.QrImageUrl"
+                             alt="QR Code"
+                             style="width:220px;height:220px;image-rendering:pixelated;" />
+                    </div>
+                    <div class="small text-muted mt-2">
+                        @Dashboard.Resources.HomeTexts.Show_this_to_the_customer_to_scan_
+                    </div>
+                </div>
+
+                <div class="flex-grow-1">
+                    <div class="mb-2">
+                        <div class="fw-semibold">@Dashboard.Resources.HomeTexts.Estate</div>
+                        <div>@Model.SelectedEstateLabel</div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="fw-semibold">@Dashboard.Resources.HomeTexts.Valid_until</div>
+                        <div class="text-muted small">@Model.ExpiresAtText</div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="fw-semibold">@Dashboard.Resources.HomeTexts.Duration</div>
+                        <div class="text-muted small">@Model.DurationHours hour(s)</div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="fw-semibold">Encoded payload</div>
+                        <div class="small text-danger">@Model.CheckInUrl</div>
+                    </div>
+                    <div class="alert alert-info small mb-0">
+                        Mobile will write to:
+                        <code>App/EstateChats/@selectedId/activeUsers/&lt;userId&gt;</code><br />
+                        with <b>expiresAt, joinedAt, name, status</b>.
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (TempData["ok"] != null)
+{
+    <div class="alert alert-success mt-3">@TempData["ok"]</div>
+}

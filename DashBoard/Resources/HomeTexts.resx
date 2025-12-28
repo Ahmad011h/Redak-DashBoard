@@ -1,0 +1,636 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="+ Add facility" xml:space="preserve">
+    <value>+ Add facility</value>
+  </data>
+  <data name="1. Choose estate" xml:space="preserve">
+    <value>1. Choose estate</value>
+  </data>
+  <data name="Accept" xml:space="preserve">
+    <value>Accept</value>
+  </data>
+  <data name="Accepted" xml:space="preserve">
+    <value>Accepted</value>
+  </data>
+  <data name="Access PINs" xml:space="preserve">
+    <value>Access PINs</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Add Estate" xml:space="preserve">
+    <value>Add Estate</value>
+  </data>
+  <data name="Additionals" xml:space="preserve">
+    <value>Additionals</value>
+  </data>
+  <data name="Agent Code (optional)" xml:space="preserve">
+    <value>Agent Code (optional)</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="All estates" xml:space="preserve">
+    <value>All estates</value>
+  </data>
+  <data name="All estates PIN" xml:space="preserve">
+    <value>All estates PIN</value>
+  </data>
+  <data name="Allergies" xml:space="preserve">
+    <value>Allergies</value>
+  </data>
+  <data name="Already have an account?" xml:space="preserve">
+    <value>Already have an account?</value>
+  </data>
+  <data name="and password" xml:space="preserve">
+    <value>and password</value>
+  </data>
+  <data name="and the" xml:space="preserve">
+    <value>and the</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Arabic" xml:space="preserve">
+    <value>Arabic</value>
+  </data>
+  <data name="Ask the owner for this estate's PIN (or the All estates PIN for owners)" xml:space="preserve">
+    <value>Ask the owner for this estate's PIN (or the All estates PIN for owners)</value>
+  </data>
+  <data name="Back to list" xml:space="preserve">
+    <value>Back to list</value>
+  </data>
+  <data name="Barber" xml:space="preserve">
+    <value>Barber</value>
+  </data>
+  <data name="Bio" xml:space="preserve">
+    <value>Bio</value>
+  </data>
+  <data name="Bio (Arabic)" xml:space="preserve">
+    <value>Bio (Arabic)</value>
+  </data>
+  <data name="Bio (English)" xml:space="preserve">
+    <value>Bio (English)</value>
+  </data>
+  <data name="Bookings" xml:space="preserve">
+    <value>Bookings</value>
+  </data>
+  <data name="Bookings (Restaurant &amp; Coffee)" xml:space="preserve">
+    <value>Bookings (Restaurant &amp; Coffee)</value>
+  </data>
+  <data name="Branch (Arabic)" xml:space="preserve">
+    <value>Branch (Arabic)</value>
+  </data>
+  <data name="Branch (English)" xml:space="preserve">
+    <value>Branch (English)</value>
+  </data>
+  <data name="Breakfast lounge" xml:space="preserve">
+    <value>Breakfast lounge</value>
+  </data>
+  <data name="Business" xml:space="preserve">
+    <value>Business</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Center to current lat/lon" xml:space="preserve">
+    <value>Center to current lat/lon</value>
+  </data>
+  <data name="Change scope" xml:space="preserve">
+    <value>Change scope</value>
+  </data>
+  <data name="Check-In QR Code" xml:space="preserve">
+    <value>Check-In QR Code</value>
+  </data>
+  <data name="Choose an estate and a QR will appear. Customer scans it in the app." xml:space="preserve">
+    <value>Choose an estate and a QR will appear. Customer scans it in the app.Choose an estate and a QR will appear. Customer scans it in the app.</value>
+  </data>
+  <data name="Choose control scope" xml:space="preserve">
+    <value>Choose control scope</value>
+  </data>
+  <data name="City" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="Clear scope" xml:space="preserve">
+    <value>Clear scope</value>
+  </data>
+  <data name="Clock" xml:space="preserve">
+    <value>Clock</value>
+  </data>
+  <data name="Coffee" xml:space="preserve">
+    <value>Coffee</value>
+  </data>
+  <data name="Complete Profile" xml:space="preserve">
+    <value>Complete Profile</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Coordinates" xml:space="preserve">
+    <value>Coordinates</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>Country</value>
+  </data>
+  <data name="Country code" xml:space="preserve">
+    <value>Country code</value>
+  </data>
+  <data name="Create account" xml:space="preserve">
+    <value>Create account</value>
+  </data>
+  <data name="Create an account" xml:space="preserve">
+    <value>Create an account</value>
+  </data>
+  <data name="Create your provider account" xml:space="preserve">
+    <value>Create your provider account</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Delete estate" xml:space="preserve">
+    <value>Delete estate</value>
+  </data>
+  <data name="Diamond Steel Technology" xml:space="preserve">
+    <value>Diamond Steel Technology</value>
+  </data>
+  <data name="Dinner lounge" xml:space="preserve">
+    <value>Dinner lounge</value>
+  </data>
+  <data name="Double" xml:space="preserve">
+    <value>Double</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="Each QR is valid for 24 hours. Staff shows it to customers at the door." xml:space="preserve">
+    <value>Each QR is valid for 24 hours. Staff shows it to customers at the door.</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="email or phone" xml:space="preserve">
+    <value>email or phone</value>
+  </data>
+  <data name="Email or phone:" xml:space="preserve">
+    <value>Email or phone:</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Enter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="Entry" xml:space="preserve">
+    <value>Entry</value>
+  </data>
+  <data name="Entry QR" xml:space="preserve">
+    <value>Entry QR</value>
+  </data>
+  <data name="Entry QR Code" xml:space="preserve">
+    <value>Entry QR Code</value>
+  </data>
+  <data name="Estate" xml:space="preserve">
+    <value>Estate</value>
+  </data>
+  <data name="Example (KSA):" xml:space="preserve">
+    <value>Example (KSA):</value>
+  </data>
+  <data name="Expires" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="External sessions" xml:space="preserve">
+    <value>External sessions</value>
+  </data>
+  <data name="Facility (CR) PDF" xml:space="preserve">
+    <value>Facility (CR) PDF</value>
+  </data>
+  <data name="Familial" xml:space="preserve">
+    <value>Familial</value>
+  </data>
+  <data name="Family" xml:space="preserve">
+    <value>Family</value>
+  </data>
+  <data name="Filter by Estate ID" xml:space="preserve">
+    <value>Filter by Estate ID</value>
+  </data>
+  <data name="General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Generate / Refresh" xml:space="preserve">
+    <value>Generate / Refresh</value>
+  </data>
+  <data name="Grand Suite" xml:space="preserve">
+    <value>Grand Suite</value>
+  </data>
+  <data name="Gym" xml:space="preserve">
+    <value>Gym</value>
+  </data>
+  <data name="Handle bookings &amp; QR check-ins" xml:space="preserve">
+    <value>Handle bookings &amp; QR check-ins</value>
+  </data>
+  <data name="Hotel" xml:space="preserve">
+    <value>Hotel</value>
+  </data>
+  <data name="I accept the" xml:space="preserve">
+    <value>I accept the</value>
+  </data>
+  <data name="ID" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="Images" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="Internal sessions" xml:space="preserve">
+    <value>Internal sessions</value>
+  </data>
+  <data name="Jacuzzi in room" xml:space="preserve">
+    <value>Jacuzzi in room</value>
+  </data>
+  <data name="Join Redak" xml:space="preserve">
+    <value>Join Redak</value>
+  </data>
+  <data name="Kids area" xml:space="preserve">
+    <value>Kids area</value>
+  </data>
+  <data name="Last price" xml:space="preserve">
+    <value>Last price</value>
+  </data>
+  <data name="Latitude" xml:space="preserve">
+    <value>Latitude</value>
+  </data>
+  <data name="Launch lounge" xml:space="preserve">
+    <value>Launch lounge</value>
+  </data>
+  <data name="Links &amp; Documents" xml:space="preserve">
+    <value>Links &amp; Documents</value>
+  </data>
+  <data name="Local phone (omit leading 0)" xml:space="preserve">
+    <value>Local phone (omit leading 0)</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Login</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Logout</value>
+  </data>
+  <data name="Longitude" xml:space="preserve">
+    <value>Longitude</value>
+  </data>
+  <data name="Lounges &amp; Services" xml:space="preserve">
+    <value>Lounges &amp; Services</value>
+  </data>
+  <data name="Manage estates and posts" xml:space="preserve">
+    <value>Manage estates and posts</value>
+  </data>
+  <data name="Massage" xml:space="preserve">
+    <value>Massage</value>
+  </data>
+  <data name="Menu link" xml:space="preserve">
+    <value>Menu link</value>
+  </data>
+  <data name="mixed" xml:space="preserve">
+    <value>mixed</value>
+  </data>
+  <data name="Music" xml:space="preserve">
+    <value>Music</value>
+  </data>
+  <data name="My Estates" xml:space="preserve">
+    <value>My Estates</value>
+  </data>
+  <data name="Name (Arabic)" xml:space="preserve">
+    <value>Name (Arabic)</value>
+  </data>
+  <data name="Name (English)" xml:space="preserve">
+    <value>Name (English)</value>
+  </data>
+  <data name="Name Arabic" xml:space="preserve">
+    <value>Name Arabic</value>
+  </data>
+  <data name="Name English" xml:space="preserve">
+    <value>Name English</value>
+  </data>
+  <data name="New Post" xml:space="preserve">
+    <value>New Post</value>
+  </data>
+  <data name="No active code" xml:space="preserve">
+    <value>No active code</value>
+  </data>
+  <data name="No bookings found" xml:space="preserve">
+    <value>No bookings found</value>
+  </data>
+  <data name="No estates yet. Click Add estate" xml:space="preserve">
+    <value>No estates yet. Click “Add estate”</value>
+  </data>
+  <data name="No estates yet. Click Add estate." xml:space="preserve">
+    <value>No estates yet. Click Add estate.</value>
+  </data>
+  <data name="No images uploaded" xml:space="preserve">
+    <value>No images uploaded</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Open in Maps" xml:space="preserve">
+    <value>Open in Maps</value>
+  </data>
+  <data name="Owner name" xml:space="preserve">
+    <value>Owner name</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Per-estate PINs" xml:space="preserve">
+    <value>Per-estate PINs</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="Pick an estate to generate its QR" xml:space="preserve">
+    <value>Pick an estate to generate its QR</value>
+  </data>
+  <data name="PIN" xml:space="preserve">
+    <value>PIN</value>
+  </data>
+  <data name="Posts" xml:space="preserve">
+    <value>Posts</value>
+  </data>
+  <data name="Privacy Policy" xml:space="preserve">
+    <value>Privacy Policy</value>
+  </data>
+  <data name="Private sessions" xml:space="preserve">
+    <value>Private sessions</value>
+  </data>
+  <data name="QR Code" xml:space="preserve">
+    <value>QR Code</value>
+  </data>
+  <data name="Rating" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Redak  All rights reserved" xml:space="preserve">
+    <value>Redak — All rights reserved</value>
+  </data>
+  <data name="Redak Admin" xml:space="preserve">
+    <value>Redak Admin</value>
+  </data>
+  <data name="Registered" xml:space="preserve">
+    <value>Registered</value>
+  </data>
+  <data name="Reject" xml:space="preserve">
+    <value>Reject</value>
+  </data>
+  <data name="Rejected" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="Reset filters" xml:space="preserve">
+    <value>Reset filters</value>
+  </data>
+  <data name="Restaurant" xml:space="preserve">
+    <value>Restaurant</value>
+  </data>
+  <data name="Room services" xml:space="preserve">
+    <value>Room services</value>
+  </data>
+  <data name="Rooms" xml:space="preserve">
+    <value>Rooms</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Scan this code with the Redak app to check in and rate" xml:space="preserve">
+    <value>Scan this code with the Redak app to check in and rate</value>
+  </data>
+  <data name="Scan to Check In" xml:space="preserve">
+    <value>Scan to Check In</value>
+  </data>
+  <data name="Scans Today" xml:space="preserve">
+    <value>Scans Today</value>
+  </data>
+  <data name="select" xml:space="preserve">
+    <value>select</value>
+  </data>
+  <data name="Sessions" xml:space="preserve">
+    <value>Sessions</value>
+  </data>
+  <data name="Set a PIN for each estate. Share the PIN only with that estate's manager. You can also set a PIN that grants access to all of your estates." xml:space="preserve">
+    <value>Set a PIN for each estate. Share the PIN only with that estate's manager. You can also set a PIN that grants access to all of your estates.</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Show this to the customer to scan." xml:space="preserve">
+    <value>Show this to the customer to scan.</value>
+  </data>
+  <data name="Sign in with your" xml:space="preserve">
+    <value>Sign in with your</value>
+  </data>
+  <data name="Sign up with your email and phone. You'll complete your profile next." xml:space="preserve">
+    <value>Sign up with your email and phone. You'll complete your profile next.</value>
+  </data>
+  <data name="Single" xml:space="preserve">
+    <value>Single</value>
+  </data>
+  <data name="Smoker" xml:space="preserve">
+    <value>Smoker</value>
+  </data>
+  <data name="Smoking allowed" xml:space="preserve">
+    <value>Smoking allowed</value>
+  </data>
+  <data name="Starting price" xml:space="preserve">
+    <value>Starting price</value>
+  </data>
+  <data name="State/Region" xml:space="preserve">
+    <value>State/Region</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Stored as" xml:space="preserve">
+    <value>Stored as</value>
+  </data>
+  <data name="Suite" xml:space="preserve">
+    <value>Suite</value>
+  </data>
+  <data name="Swimming pool" xml:space="preserve">
+    <value>Swimming pool</value>
+  </data>
+  <data name="Tax PDF" xml:space="preserve">
+    <value>Tax PDF</value>
+  </data>
+  <data name="Team access with PINs" xml:space="preserve">
+    <value>Team access with PINs</value>
+  </data>
+  <data name="Terms &amp; Conditions" xml:space="preserve">
+    <value>Terms &amp; Conditions</value>
+  </data>
+  <data name="Tip: click the map to drop/move the pin" xml:space="preserve">
+    <value>Tip: click the map to drop/move the pin</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Type of restaurant" xml:space="preserve">
+    <value>Type of restaurant</value>
+  </data>
+  <data name="Type of Restaurant (choose at least one)" xml:space="preserve">
+    <value>Type of Restaurant (choose at least one)</value>
+  </data>
+  <data name="Under process" xml:space="preserve">
+    <value>Under process</value>
+  </data>
+  <data name="Use my location" xml:space="preserve">
+    <value>Use my location</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="Valet" xml:space="preserve">
+    <value>Valet</value>
+  </data>
+  <data name="Valet with fees" xml:space="preserve">
+    <value>Valet with fees</value>
+  </data>
+  <data name="Valid until" xml:space="preserve">
+    <value>Valid until</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Welcome back" xml:space="preserve">
+    <value>Welcome back</value>
+  </data>
+  <data name="What you'll get" xml:space="preserve">
+    <value>What you'll get</value>
+  </data>
+  <data name="You can select multiple files" xml:space="preserve">
+    <value>You can select multiple files</value>
+  </data>
+  <data name="You don't control any estates yet" xml:space="preserve">
+    <value>You don't control any estates yet</value>
+  </data>
+</root>

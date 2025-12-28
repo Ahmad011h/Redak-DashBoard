@@ -1,0 +1,126 @@
+﻿@model IEnumerable<DashBoard.Models.Booking>
+@{
+    ViewBag.Title = "Bookings";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Mapper from controller if available; otherwise fallback here
+    Func<string, string> statusText = ViewBag.StatusText as Func<string, string>;
+    string estateId = ViewBag.EstateId as string ?? "";
+    string status = ViewBag.Status as string ?? "";
+
+    // Use delegates (compatible with Razor on .NET Framework)
+    Func<string, string> StatusTextLocal = s =>
+         statusText != null ? statusText(s)
+         : (s == "1" ? "Under process"
+         : s == "2" ? "Accepted"
+         : s == "3" ? "Rejected"
+         : (s ?? ""));
+
+    Func<string, string> StatusBadgeClass = s =>
+         s == "2" ? "bg-success" :
+         s == "3" ? "bg-danger" :
+                    "bg-secondary";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="m-0">@Dashboard.Resources.HomeTexts.Bookings__Restaurant___Coffee_</h3>
+    <div>
+        <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index","Bookings")">@Dashboard.Resources.HomeTexts.Reset_filters</a>
+    </div>
+</div>
+
+<form class="row g-2 mb-3" method="get" action="@Url.Action("Index","Bookings")">
+    <div class="col-md-4">
+        <label class="form-label small text-muted">@Dashboard.Resources.HomeTexts.Filter_by_Estate_ID</label>
+        <input name="estateId" class="form-control" value="@estateId" placeholder="e.g. 340" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small text-muted">@Dashboard.Resources.HomeTexts.Status</label>
+        <select name="status" class="form-select">
+            <option value="">All</option>
+            <option value="1" @(status == "1" ? "selected" : "")>@Dashboard.Resources.HomeTexts.Under_process</option>
+            <option value="2" @(status == "2" ? "selected" : "")>@Dashboard.Resources.HomeTexts.Accepted</option>
+            <option value="3" @(status == "3" ? "selected" : "")>@Dashboard.Resources.HomeTexts.Rejected</option>
+        </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-primary w-100">@Dashboard.Resources.HomeTexts.Apply</button>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+<div class="alert alert-info">@Dashboard.Resources.HomeTexts.No_bookings_found.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>@Dashboard.Resources.HomeTexts.ID</th>
+                    <th>@Dashboard.Resources.HomeTexts.Estate</th>
+                    <th>@Dashboard.Resources.HomeTexts.User</th>
+                    <th>@Dashboard.Resources.HomeTexts.Phone</th>
+                    <th>@Dashboard.Resources.HomeTexts.Rating</th>
+                    <th>@Dashboard.Resources.HomeTexts.Smoker</th>
+                    <th>@Dashboard.Resources.HomeTexts.Allergies</th>
+                    <th>@Dashboard.Resources.HomeTexts.Date</th>
+                    <th>@Dashboard.Resources.HomeTexts.Clock</th>
+                    <th>@Dashboard.Resources.HomeTexts.Status</th>
+                    <th style="width:170px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model)
+                {
+                    var smoker = (b.Smoker ?? "").Trim();
+                    var smokerText =
+                        (smoker == "1" || smoker.Equals("true", StringComparison.OrdinalIgnoreCase)) ? "Yes" :
+                        (smoker == "0" || smoker.Equals("false", StringComparison.OrdinalIgnoreCase)) ? "No" : smoker;
+
+                    <tr>
+                        <td class="text-muted">@b.IDBook</td>
+                        <td>
+                            <div class="fw-semibold">@b.NameEn</div>
+                            <div class="small text-muted">ID:@b.IDEstate</div>
+                        </td>
+                        <td>@b.NameUser</td>
+                        <td>@b.PhoneNumber</td>
+                        <td>@(string.IsNullOrWhiteSpace(b.Rating) ? "-" : b.Rating)</td>
+                        <td>@smokerText</td>
+                        <td>@(string.IsNullOrWhiteSpace(b.Allergies) ? "-" : b.Allergies)</td>
+                        <td>@b.StartDate</td>
+                        <td>@b.Clock</td>
+                        <td>
+                            <span class="badge @StatusBadgeClass(b.Status)">
+                                @StatusTextLocal(b.Status)
+                            </span>
+                        </td>
+                        <td>
+                            @using (Html.BeginForm("Accept", "Bookings", FormMethod.Post, new { @class = "d-inline" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@b.IDBook" />
+                                <!-- Disable Accept when already Accepted (2)    -->
+                        <button class="btn btn-success btn-sm" @(b.Status == "2" ? "disabled" : null)>@Dashboard.Resources.HomeTexts.Accept</button>
+                            }
+                            @using (Html.BeginForm("Reject", "Bookings", FormMethod.Post, new { @class = "d-inline ms-1" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@b.IDBook" />
+                                <!-- Disable Reject when already Rejected (3) -->
+                        <button class="btn btn-outline-danger btn-sm" @(b.Status == "3" ? "disabled" : null)>@Dashboard.Resources.HomeTexts.Reject</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (TempData["ok"] != null)
+{
+    <div class="alert alert-success mt-3">@TempData["ok"]</div>
+}

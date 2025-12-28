@@ -1,0 +1,44 @@
+﻿@{
+    ViewBag.Title = "Choose Scope";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var estates = ViewBag.MyEstates as IEnumerable<DashBoard.Controllers.AccessController.EstateOpt>
+                      ?? Enumerable.Empty<DashBoard.Controllers.AccessController.EstateOpt>();}
+<div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+     style="background:rgba(15,23,42,.55); z-index:9999;">
+    <div class="card p-4" style="min-width:520px; max-width:92vw;">
+        <h4 class="mb-3">@Dashboard.Resources.HomeTexts.Choose_control_scope</h4>
+
+        @using (Html.BeginForm("Select", "Access", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Estate</label>
+                <select class="form-select" name="scope" required>
+                    <option value="">-- @Dashboard.Resources.HomeTexts.select --</option>
+                    <option value="ALL">@Dashboard.Resources.HomeTexts.All_estates</option>
+                    @foreach (var e in estates)
+                    {
+                <option value="@(e.Cat + "|" + e.Id)">@e.Label</option>                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.PIN</label>
+                <input type="password" name="pin" class="form-control" maxlength="12" required />
+                <div class="form-text">@Dashboard.Resources.HomeTexts.Ask_the_owner_for_this_estate_s_PIN__or_the_All_estates_PIN_for_owners_.</div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">@Dashboard.Resources.HomeTexts.Enter</button>
+            </div>
+        }
+
+        <hr class="my-3" />
+
+        @using (Html.BeginForm("ClearScope", "Access", FormMethod.Post, new { id = "clearForm" }))
+        {
+            @Html.AntiForgeryToken()
+    <button type="submit" class="btn btn-outline-secondary">@Dashboard.Resources.HomeTexts.Clear_scope</button>
+        }
+    </div>
+</div>

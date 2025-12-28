@@ -1,0 +1,50 @@
+﻿@{
+    ViewBag.Title = "Access PINs";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    //var estates = ViewBag.MyEstates as System.Collections.IEnumerable;
+    //var pins = (System.Collections.Generic.Dictionary<string, string>)ViewBag.Pins;
+    string allPin = ViewBag.AllPin ?? "";
+}
+<div class="card p-3 p-md-4">
+    <h3 class="mb-3">@Dashboard.Resources.HomeTexts.Access_PINs</h3>
+    <p class="text-muted">@Dashboard.Resources.HomeTexts.Set_a_PIN_for_each_estate__Share_the_PIN_only_with_that_estate_s_manager__You_can_also_set_a_PIN_that_grants_access_to_all_of_your_estates_</p>
+
+    @using (Html.BeginForm("ManagePins", "Access", FormMethod.Post, new { @class = "row g-3" }))
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="col-12">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.All_estates_PIN</label>
+            <input type="text" name="AllPin" value="@allPin" class="form-control" maxlength="12" required />
+        </div>
+
+        <div class="col-12">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Per_estate_PINs</label>
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead><tr><th>Estate</th><th style="width:260px">PIN</th></tr></thead>
+                    @{
+                        var estates = (IEnumerable<DashBoard.Controllers.AccessController.EstateOpt>)ViewBag.MyEstates;
+                        var pins = ViewBag.Pins as Dictionary<string, string>;
+                    }
+                    <tbody>
+                        @foreach (var e in estates)
+                        {
+                            var key = e.Id;
+                            var current = pins != null && pins.ContainsKey(key) ? pins[key] : "";
+                            <tr>
+                                <td>@e.Label</td>
+                                <td><input name="pin_@key" class="form-control" value="@current" maxlength="12" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <button class="btn btn-primary px-4">@Dashboard.Resources.HomeTexts.Save</button>
+            <a class="btn btn-outline-secondary" href="@Url.Action("Index","Estates")">@Dashboard.Resources.HomeTexts.Cancel</a>
+        </div>
+    }
+</div>

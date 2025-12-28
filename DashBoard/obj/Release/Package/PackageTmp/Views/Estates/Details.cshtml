@@ -1,0 +1,199 @@
+﻿@model DashBoard.Models.Estate
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Type text for the chip
+    var typeText = (string)ViewBag.TypeText ?? Model.Type;
+
+    // flags are strings "0"/"1"
+    Func<string, string> YesNo = v => v == "1" ? "Yes" : "No";
+
+    // IsAccepted legend: "1" under process, "2" accepted, "3" rejected
+    string statusText =
+        Model.IsAccepted == "2" ? "Accepted" :
+        Model.IsAccepted == "3" ? "Rejected" : "Under process";
+
+    string statusClass =
+        Model.IsAccepted == "2" ? "ok" :
+        Model.IsAccepted == "3" ? "bad" : "wait";
+}
+
+<style>
+    .page { padding:24px }
+    .card { background:#fff;border:1px solid #e5e7eb;border-radius:14px;
+            box-shadow:0 10px 26px rgba(15,23,42,.1); overflow:hidden }
+    .hdr { background:linear-gradient(135deg,#2563eb,#4f46e5); color:#fff;
+           padding:18px 20px; display:flex; justify-content:space-between; align-items:center }
+    .title { font-weight:800; font-size:18px }
+    .chips { display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+    .chip { display:inline-block; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.18) }
+    .body { padding:18px 20px }
+    .toolbar { margin:12px 0; display:flex; gap:10px; flex-wrap:wrap }
+    .btn { background:linear-gradient(135deg,#2563eb,#4f46e5); color:#fff; border:none; border-radius:10px; padding:10px 14px; font-weight:700; text-decoration:none; cursor:pointer }
+    .btn.out { background:#fff; border:1px solid #e5e7eb; color:#111827 }
+    .section { margin:18px 0 6px; font-weight:800; color:#111827 }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(260px,1fr)); gap:14px }
+    @@media (max-width:900px){ .grid{grid-template-columns:1fr} }
+    .kv { background:#fafafa; border:1px solid #eef0f4; border-radius:10px; padding:10px 12px }
+    .kv .k { font-size:12px; color:#6b7280; margin-bottom:4px }
+    .kv .v { font-size:14px; color:#0f172a; word-break:break-word }
+    .imgs { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px }
+    .thumb { border:1px solid #e5e7eb; border-radius:10px; overflow:hidden; background:#fff }
+    .thumb img { width:100%; height:160px; object-fit:cover; display:block }
+    .status.wait{ background:#fff7ed; color:#9a3412; }
+    .status.ok{ background:#dcfce7; color:#065f46; }
+    .status.bad{ background:#fee2e2; color:#7f1d1d; }
+</style>
+
+<div class="page">
+    <div class="card">
+        <div class="hdr">
+            <div class="title">
+                @(!string.IsNullOrWhiteSpace(Model.NameAr) ? Model.NameAr : Model.NameEn)
+            </div>
+            <div class="chips">
+                <span class="chip">@typeText</span>
+                <span class="chip status @statusClass">@statusText</span>
+                <span class="chip">ID: @Model.EstateID</span>
+            </div>
+        </div>
+
+        <div class="body">
+            <div class="toolbar">
+                <a class="btn" href="@Url.Action("Edit","Estates", new { cat = Model.Category, id = Model.EstateID })">@Dashboard.Resources.HomeTexts.Edit</a>
+
+                @using (Html.BeginForm("Delete", "Estates", FormMethod.Post, new { onsubmit = "return confirm('Delete this estate? This cannot be undone.');" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("cat", Model.Category)
+                    @Html.Hidden("id", Model.EstateID)
+            <button class="btn out" type="submit">@Dashboard.Resources.HomeTexts.Delete_estate</button>
+                }
+
+            <a class="btn out" href="@Url.Action("Index","Estates")">@Dashboard.Resources.HomeTexts.Back_to_list</a>
+            </div>
+
+            <div class="section">@Dashboard.Resources.HomeTexts.General</div>
+            <div class="grid">
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Owner_name</div><div class="v">@Model.OwnerName</div></div>
+
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Name_Arabic</div><div class="v">@Model.NameAr</div></div>
+                <div class="kv"><div class="k" @Dashboard.Resources.HomeTexts.Name_English</div><div class="v">@Model.NameEn</div></div>
+
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Branch__Arabic_</div><div class="v">@Model.BranchAr</div></div>
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Branch__English_</div><div class="v">@Model.BranchEn</div></div>
+
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Phone</div><div class="v">@Model.EstatePhoneNumber</div></div>
+                <div class="kv">
+                    <div class="k">@Dashboard.Resources.HomeTexts.Registered</div>
+                    <div class="v">
+                        @(Model.DateOfRegisteredEstate.HasValue
+                            ? Model.DateOfRegisteredEstate.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                            : "")
+                    </div>
+                </div>
+
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Completed</div><div class="v">@YesNo(Model.IsCompleted)</div></div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.BioAr) || !string.IsNullOrWhiteSpace(Model.BioEn))
+            {
+        <div class="section">@Dashboard.Resources.HomeTexts.Bio</div>
+                <div class="grid">
+                    <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Arabic</div><div class="v">@Model.BioAr</div></div>
+                    <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.English</div><div class="v">@Model.BioEn</div></div>
+                </div>
+            }
+
+        <div class="section">@Dashboard.Resources.HomeTexts.Location</div>
+            <div class="grid">
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Country</div><div class="v">@Model.Country</div></div>
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.City</div><div class="v">@Model.City</div></div>
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.State_Region</div><div class="v">@Model.State</div></div>
+                <div class="kv">
+                    <div class="k">@Dashboard.Resources.HomeTexts.Coordinates</div>
+                    <div class="v">
+                        @if (Model.Lat.HasValue && Model.Lon.HasValue)
+                        {
+                            <text>@Model.Lat, @Model.Lon</text>
+                            
+                                var lat = Model.Lat.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                                var lon = Model.Lon.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                                var gm = "https://maps.google.com/?q=" + lat + "," + lon;
+                            
+                            <div style="margin-top:6px">
+                                <a class="btn out" target="_blank" href="@gm">@Dashboard.Resources.HomeTexts.Open_in_Maps</a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">@Dashboard.Resources.HomeTexts.Lounges___Services</div>
+            <div class="grid">
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Breakfast_lounge</div><div class="v">@YesNo(Model.IsThereBreakfastLounge) @(string.IsNullOrWhiteSpace(Model.BreakfastLoungePrice) ? "" : "(Price: " + Model.BreakfastLoungePrice + ")")</div></div>
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Launch_lounge</div><div class="v">@YesNo(Model.IsThereLaunchLounge) @(string.IsNullOrWhiteSpace(Model.LaunchLoungePrice) ? "" : "(Price: " + Model.LaunchLoungePrice + ")")</div></div>
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Dinner_lounge</div><div class="v">@YesNo(Model.IsThereDinnerLounge) @(string.IsNullOrWhiteSpace(Model.DinnerLoungePrice) ? "" : "(Price: " + Model.DinnerLoungePrice + ")")</div></div>
+
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Kids_area</div><div class="v">@YesNo(Model.HasKidsArea)</div></div>
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Valet</div><div class="v">@YesNo(Model.HasValet)</div></div>
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Valet_with_fees</div><div class="v">@YesNo(Model.ValetWithFees)</div></div>
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Smoking_allowed</div><div class="v">@YesNo(Model.IsSmokingAllowed)</div></div>
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Music</div><div class="v">@YesNo(Model.Music)</div></div>
+
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Entry</div><div class="v">@Model.Entry</div></div>
+                <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Sessions</div><div class="v">@Model.Sessions</div></div>
+                @if (Model.Type == "3")
+                {
+                    <div class="kv"><div class="k">@Dashboard.Resources.HomeTexts.Type_of_restaurant</div><div class="v">@Model.TypeofRestaurant</div></div>
+                }
+            </div>
+
+            <div class="section">@Dashboard.Resources.HomeTexts.Links___Documents</div>
+            <div class="grid">
+                <div class="kv">
+                    <div class="k">@Dashboard.Resources.HomeTexts.Menu_link</div>
+                    <div class="v">
+                        @if (!string.IsNullOrWhiteSpace(Model.MenuLink))
+                        {<a class="btn out" target="_blank" href="@Model.MenuLink">@Dashboard.Resources.HomeTexts.Open</a>}
+                    </div>
+                </div>
+                <div class="kv">
+                    <div class="k">@Dashboard.Resources.HomeTexts.Facility__CR__PDF</div>
+                    <div class="v">
+                        @if (!string.IsNullOrWhiteSpace(Model.FacilityPdfUrl))
+                        {<a class="btn out" target="_blank" href="@Model.FacilityPdfUrl">@Dashboard.Resources.HomeTexts.Open</a>}
+                    </div>
+                </div>
+                <div class="kv">
+                    <div class="k">@Dashboard.Resources.HomeTexts.Tax_PDF</div>
+                    <div class="v">
+                        @if (!string.IsNullOrWhiteSpace(Model.TaxPdfUrl))
+                        {<a class="btn out" target="_blank" href="@Model.TaxPdfUrl">@Dashboard.Resources.HomeTexts.Open</a>}
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">@Dashboard.Resources.HomeTexts.Images</div>
+            @if (Model.ImageUrls != null && Model.ImageUrls.Any())
+            {
+                <div class="imgs">
+                    @foreach (var u in Model.ImageUrls)
+                    {
+                        <div class="thumb">
+                            <img src="@u" alt="estate image" />
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+        <div style="color:#6b7280">@Dashboard.Resources.HomeTexts.No_images_uploaded.</div>
+            }
+
+            <div style="margin-top:18px">
+                <a class="btn out" href="@Url.Action("Index","Estates")">@Dashboard.Resources.HomeTexts.Back_to_list</a>
+            </div>
+        </div>
+    </div>
+</div>

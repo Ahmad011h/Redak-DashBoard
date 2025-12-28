@@ -1,0 +1,190 @@
+﻿@model IEnumerable<DashBoard.Models.EstateQrView>
+@{
+    ViewBag.Title = "QR Codes";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    Func<long?, string> fmtTime = (ms) =>
+    {
+        if (!ms.HasValue) return "";
+        var dt = DateTimeOffset.FromUnixTimeMilliseconds(ms.Value).ToLocalTime();
+        return dt.ToString("yyyy-MM-dd HH:mm");
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="m-0">@Dashboard.Resources.HomeTexts.Check_In_QR_Code</h3>
+    <div class="text-muted small">
+        @Dashboard.Resources.HomeTexts.Each_QR_is_valid_for_24_hours__Staff_shows_it_to_customers_at_the_door_.
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+<div class="alert alert-info">@Dashboard.Resources.HomeTexts.You_don_t_control_any_estates_yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>@Dashboard.Resources.HomeTexts.Estate</th>
+                    <th>@Dashboard.Resources.HomeTexts.Type</th>
+                    <th>@Dashboard.Resources.HomeTexts.QR_Code</th>
+                    <th>@Dashboard.Resources.HomeTexts.Expires</th>
+                    <th>@Dashboard.Resources.HomeTexts.Scans_Today</th>
+                    <th style="width:150px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    // make an HTML-safe id for this row so JS can update it after Generate()
+                    var rowId = e.EstateType + "_" + e.EstateID;
+                    <tr id="row-@rowId">
+                        <td>
+                            <div class="fw-semibold">@e.EstateName</div>
+                            <div class="text-muted small">ID: @e.EstateID</div>
+                        </td>
+                        <td>@e.EstateType</td>
+                        <td>
+                            <div class="qr-box" style="border:1px solid #e5e7eb;border-radius:12px;padding:8px;background:#fff;min-width:120px;min-height:120px;text-align:center;">
+                                @if (e.Active && !string.IsNullOrWhiteSpace(e.Token))
+                                {
+                                    <div class="small text-muted">Active</div>
+                                    <div class="qr-holder" data-token="@e.Token"
+                                         data-estatekey="@(e.EstateType + "|" + e.EstateID)"
+                                         style="display:inline-block;"></div>
+                                }
+                                else
+                                {
+                            <div class="text-muted small">@Dashboard.Resources.HomeTexts.No_active_code</div>
+                                }
+                            </div>
+                        </td>
+                        <td class="expires-at" data-expires="@e.ExpiresAt">
+                            @(e.Active ? fmtTime(e.ExpiresAt) : "-")
+                        </td>
+                        <td class="scan-count">
+                            @(e.Active ? e.ScanCount.ToString() : "-")
+                        </td>
+                        <td>
+                            @using (Html.BeginForm("Generate", "CheckIn", FormMethod.Post, new { @class = "gen-form d-inline" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="estateType" value="@e.EstateType" />
+                                <input type="hidden" name="estateId" value="@e.EstateID" />
+                                <button type="submit" class="btn btn-primary btn-sm w-100">@Dashboard.Resources.HomeTexts.Generate___Refresh</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts{
+    <!-- QRCode lib -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+    (function(){
+        // helper: format ms -> local string
+        function fmtMs(ms){
+            if (!ms) return "-";
+            var d = new Date(parseInt(ms,10));
+            return d.toLocaleString();
+        }
+
+        // Draw all existing QR codes on first load
+        document.querySelectorAll(".qr-holder").forEach(function(holder){
+            var token = holder.getAttribute("data-token");
+            var estateKey = holder.getAttribute("data-estatekey"); // "Restaurant|340"
+
+            var payload = "redak://checkin?e="+encodeURIComponent(estateKey)+"&t="+encodeURIComponent(token);
+
+            new QRCode(holder, {
+                text: payload,
+                width: 120,
+                height:120,
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        });
+
+        // AJAX generate/refresh
+        document.querySelectorAll("form.gen-form").forEach(function(frm){
+            frm.addEventListener("submit", function(ev){
+                ev.preventDefault();
+
+                var btn = frm.querySelector("button[type=submit]");
+                if (btn) btn.disabled = true;
+
+                var fd = new FormData(frm);
+
+                fetch(frm.action, {
+                    method: "POST",
+                    body: fd,
+                    headers: { "X-Requested-With":"XMLHttpRequest" }
+                })
+                .then(r => r.json())
+                .then(j => {
+                    if(!j.ok){
+                        alert("Could not generate QR (" + (j.error||"") + ")");
+                        return;
+                    }
+
+                    // row DOM
+                    var rowId = "row-" + j.estateType + "_" + j.estateId;
+                    var row = document.getElementById(rowId);
+                    if(!row) return;
+
+                    // update Expires
+                    var expCell = row.querySelector(".expires-at");
+                    if(expCell){
+                        expCell.textContent = fmtMs(j.expiresAt);
+                        expCell.setAttribute("data-expires", j.expiresAt);
+                    }
+
+                    // update ScanCount
+                    var scCell = row.querySelector(".scan-count");
+                    if(scCell){
+                        scCell.textContent = j.scanCount || 0;
+                    }
+
+                    // update QR box
+                    var qrBox = row.querySelector(".qr-box");
+                    if(qrBox){
+                        qrBox.innerHTML = "";
+                        var small = document.createElement("div");
+                        small.className = "small text-muted";
+                        small.textContent = "Active";
+                        qrBox.appendChild(small);
+
+                        var holder = document.createElement("div");
+                        holder.className = "qr-holder";
+                        holder.style.display = "inline-block";
+                        holder.setAttribute("data-token", j.token);
+                        holder.setAttribute("data-estatekey", j.estateType + "|" + j.estateId);
+                        qrBox.appendChild(holder);
+
+                        // draw fresh code
+                        var payload = "redak://checkin?e="+encodeURIComponent(j.estateType+"|"+j.estateId)+"&t="+encodeURIComponent(j.token);
+                        new QRCode(holder, {
+                            text: payload,
+                            width: 120,
+                            height:120,
+                            correctLevel: QRCode.CorrectLevel.M
+                        });
+                    }
+                })
+                .catch(() => {
+                    alert("Network error while generating QR.");
+                })
+                .finally(() => {
+                    if (btn) btn.disabled = false;
+                });
+            });
+        });
+    })();
+    </script>
+}

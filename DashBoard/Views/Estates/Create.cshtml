@@ -1,0 +1,871 @@
+﻿@{
+    ViewBag.Title = "Add Estate";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var ownerFromProfile = ViewBag.OwnerName as string ?? "";
+    var cc = (Dictionary<string, string[]>)ViewBag.CC;
+    var countries = (List<string>)ViewBag.Countries;
+    var defaultC = (string)ViewBag.DefaultCtry;
+    var bucket = (string)(ViewBag.Bucket ?? "dmbook-db210.appspot.com");
+}
+<div class="card p-3 p-md-4">
+    <h3 class="mb-3">@Dashboard.Resources.HomeTexts.Add_Estate</h3>
+
+    @using (Html.BeginForm("Create", "Estates", FormMethod.Post, new { enctype = "multipart/form-data", @class = "row g-3", data_show_loader = "true", data_loder_text = "Create Estate..." }))
+    {
+        @Html.AntiForgeryToken()
+
+
+
+        <div class="col-md-3">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Type</label>
+            <select name="Type" id="TypeSel" class="form-select" required>
+                <option value="3">@Dashboard.Resources.HomeTexts.Restaurant</option>
+                <option value="2">@Dashboard.Resources.HomeTexts.Coffee</option>
+                <option value="1">@Dashboard.Resources.HomeTexts.Hotel </option>
+            </select>
+        </div>
+
+        <div class="col-md-3" id="entryWrap">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Entry</label>
+            <select name="Entry" class="form-select">
+                <option>@Dashboard.Resources.HomeTexts.Familial</option>
+                <option>@Dashboard.Resources.HomeTexts.Single</option>
+                <option>@Dashboard.Resources.HomeTexts.mixed</option>
+            </select>
+        </div>
+
+        @*<div class="col-md-3">
+                <label class="form-label fw-bold">Sessions</label>
+                <select name="Sessions" class="form-select">
+                    <option>Internal session</option>
+                    <option>external session</option>
+                    <option>private session</option>
+                </select>
+            </div>*@
+        <div class="col-md-3" id="sessionsWrap">
+            <label class="form-label fw-bold">Sessions</label>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="Sessions" id="sessInt" value="Internal sessions" />
+                <label class="form-check-label" for="sessInt">@Dashboard.Resources.HomeTexts.Internal_sessions</label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="Sessions" id="sessExt" value="External sessions" />
+                <label class="form-check-label" for="sessExt">@Dashboard.Resources.HomeTexts.External_sessions</label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="Sessions" id="sessPriv" value="Private sessions" />
+                <label class="form-check-label" for="sessPriv">@Dashboard.Resources.HomeTexts.Private_sessions</label>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Owner_name</label>
+            <input type="text" name="OwnerName" id="OwnerName" value="@ownerFromProfile" class="form-control" readonly />
+            <div class="form-text">
+                Pulled from your profile. <a href="@Url.Action("Complete","Profile")">Edit profile</a>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Name__Arabic_</label>
+            <input type="text" name="NameAr" class="form-control" placeholder="الاسم بالعربية" required />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Name__English_</label>
+            <input type="text" name="NameEn" class="form-control" placeholder="Name in English" required />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Branch__Arabic_ <span class="text-danger">*</span></label>
+            <input type="text" name="BranchAr" class="form-control" required />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Branch__English_ <span class="text-danger">*</span></label>
+            <input type="text" name="BranchEn" class="form-control" required />
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Country</label>
+            <select id="Country" name="Country" class="form-select">
+                @foreach (var c in countries)
+                {
+                    <option @(c == defaultC ? "selected" : "")>@c</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.City</label>
+            <select id="City" name="City" class="form-select" required></select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.State_Region</label>
+            <input type="text" name="State" class="form-control" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Phone</label>
+            <input type="text" name="EstatePhoneNumber" class="form-control" placeholder="+9665..." />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Menu_link</label>
+            <input type="text" name="MenuLink" class="form-control" data-val="false" placeholder="www.menu.com" />
+        </div>
+
+        <!-- IMAGES -->
+        <div class="col-12">
+            <div class="alert alert-secondary py-2">
+                <strong>@Dashboard.Resources.HomeTexts.Images</strong> — @Dashboard.Resources.HomeTexts.You_can_select_multiple_files. @*They will be saved as:
+        <code>gs://@bucket/&lt;EstateID&gt;/0.jpg, 1.jpg, …</code>*@
+            </div>
+            <input type="file" name="PhotoFiles" multiple accept="image/*" class="form-control" required />
+        </div>
+
+        <!-- PDFs (RESTORED) -->
+        <div class="col-md-6">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Facility__CR__PDF</label>
+            <input type="file" name="FacilityPdf" accept="application/pdf" class="form-control" required />
+            <div class="form-text">
+                Stored as <code>gs://@bucket/estates/&lt;EstateID&gt;/facility_document.pdf</code>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Tax_PDF</label>
+            <input type="file" name="TaxPdf" accept="application/pdf" class="form-control" required />
+            <div class="form-text">
+                Stored as <code>gs://@bucket/estates/&lt;EstateID&gt;/tax_document.pdf</code>
+            </div>
+        </div>
+        <style>
+            #addrSuggest .item {
+                padding: 8px 10px;
+                cursor: pointer;
+                display: flex;
+                gap: 8px;
+                align-items: flex-start;
+                border-top: 1px solid #f1f5f9;
+            }
+
+                #addrSuggest .item:first-child {
+                    border-top: none
+                }
+
+            #addrSuggest .ttl {
+                font-weight: 700;
+                font-size: 13px;
+                color: #0f172a
+            }
+
+            #addrSuggest .sub {
+                font-size: 12px;
+                color: #6b7280
+            }
+
+            #addrSuggest .item:hover, #addrSuggest .item.active {
+                background: #f8fafc;
+            }
+        </style>
+        <!-- MAP -->
+        <div class="col-12">
+            <label class="form-label fw-bold">Location</label>
+
+            @*<div class="d-flex gap-2 mb-2">
+                <button type="button" id="btnUseLocation" class="btn btn-outline-primary btn-sm">Use my location</button>
+                <button type="button" id="btnCenterInputs" class="btn btn-outline-secondary btn-sm">Center to current lat/lon</button>
+                <div id="geoStatus" class="small text-muted"></div>
+                <input id="addrBox" class="form-control form-control-sm" placeholder="Search address or paste lat,lon / Google Maps URL" style="max-width:360px;">
+                <button type="button" id="btnSearch" class="btn btn-outline-secondary btn-sm">Go</button>*@
+            <div class="d-flex gap-2 mb-2">
+                <button type="button" id="btnUseLocation" class="btn btn-outline-primary btn-sm">@Dashboard.Resources.HomeTexts.Use_my_location</button>
+                <button type="button" id="btnCenterInputs" class="btn btn-outline-secondary btn-sm">@Dashboard.Resources.HomeTexts.Center_to_current_lat_lon</button>
+                <div id="geoStatus" class="small text-muted"></div>
+
+                <!-- ⬇️ Wrap the input to position the dropdown -->
+                <div style="position:relative; max-width:360px; flex: 1 1 360px;">
+                    <input id="addrBox"
+                           class="form-control form-control-sm"
+                           placeholder="Search street, road, area or paste lat,lon / Google Maps link">
+
+                    <!-- suggestions panel -->
+                    <div id="addrSuggest"
+                         style="display:none; position:absolute; left:0; right:0; top:100%; z-index: 1000;
+                    background:#fff; border:1px solid #e5e7eb; border-top:none; border-radius:0 0 10px 10px;
+                    max-height:260px; overflow:auto; box-shadow:0 10px 24px rgba(15,23,42,.1)"></div>
+                </div>
+
+                <button type="button" id="btnSearch" class="btn btn-outline-secondary btn-sm">Go</button>
+                <div class="text-muted small align-self-center">@Dashboard.Resources.HomeTexts.Tip__click_the_map_to_drop_move_the_pin.</div>
+            </div>
+
+            @*<div class="text-muted small align-self-center">Tip: click on the map to drop/move the pin.</div>
+                </div>*@
+
+            <div id="map" style="height: 320px; border-radius:12px; border:1px solid #e5e7eb"></div>
+            <div class="row g-3 mt-1">
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">@Dashboard.Resources.HomeTexts.Latitude</label>
+                    <input id="LatBox" name="Lat" type="text" class="form-control" readonly />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">@Dashboard.Resources.HomeTexts.Longitude</label>
+                    <input id="LonBox" name="Lon" type="text" class="form-control" readonly />
+                </div>
+            </div>
+        </div>
+
+        <!-- LOUNGES -->
+        <div class="col-12">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="form-check mt-4">
+                        <input class="form-check-input" type="checkbox" name="IsThereBreakfastLounge" id="br" />
+                        <label for="br" class="form-check-label">@Dashboard.Resources.HomeTexts.Breakfast_lounge</label>
+                    </div>
+                    <input type="text" name="BreakfastLoungePrice" class="form-control mt-1" placeholder="Price" />
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check mt-4">
+                        <input class="form-check-input" type="checkbox" name="IsThereLaunchLounge" id="ln" />
+                        <label for="ln" class="form-check-label">@Dashboard.Resources.HomeTexts.Launch_lounge</label>
+                    </div>
+                    <input type="text" name="LaunchLoungePrice" class="form-control mt-1" placeholder="Price" />
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check mt-4">
+                        <input class="form-check-input" type="checkbox" name="IsThereDinnerLounge" id="dn" />
+                        <label for="dn" class="form-check-label">@Dashboard.Resources.HomeTexts.Dinner_lounge</label>
+                    </div>
+                    <input type="text" name="DinnerLoungePrice" class="form-control mt-1" placeholder="Price" />
+                </div>
+            </div>
+        </div>
+
+        <!-- TOGGLES -->
+        <div class="col-12">
+            <div class="row g-3">
+                <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="HasKidsArea" id="hk" /><label for="hk" class="form-check-label">@Dashboard.Resources.HomeTexts.Kids_area</label></div></div>
+                <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="HasValet" id="hv" /><label for="hv" class="form-check-label">@Dashboard.Resources.HomeTexts.Valet</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" name="ValetWithFees" id="vwf" /><label for="vwf" class="form-check-label">@Dashboard.Resources.HomeTexts.Valet_with_fees</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" name="IsSmokingAllowed" id="sm" /><label for="sm" class="form-check-label">@Dashboard.Resources.HomeTexts.Smoking_allowed</label></div></div>
+                <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="Music" id="mu" /><label for="mu" class="form-check-label">@Dashboard.Resources.HomeTexts.Music</label></div></div>
+            </div>
+        </div>
+
+        <!-- RESTAURANT TYPES -->
+        <div id="restTypes" class="col-12" style="display:none">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Type_of_Restaurant__choose_at_least_one_</label>
+            <input id="typesSearch" type="text" class="form-control mb-2" placeholder="Search (English or Arabic)" />
+            <div id="typesList" class="border rounded p-2" style="max-height:220px; overflow:auto"></div>
+            <input type="hidden" name="TypeofRestaurant" id="TypeofRestaurant" />
+        </div>
+        <!-- HOTEL EXTRAS (visible when Type == 1) -->
+        <div id="hotelWrap" class="col-12" style="display:none">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Starting_price</label>
+                    <input name="Price" class="form-control" placeholder="e.g. 350" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Last_price</label>
+                    <input name="PriceLast" class="form-control" placeholder="e.g. 299" />
+                </div>
+            </div>
+
+            <div class="row g-3 mt-1">
+                <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="HasGym" id="hGym"><label class="form-check-label" for="hGym">@Dashboard.Resources.HomeTexts.Gym</label></div></div>
+                <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="HasSwimmingPool" id="hPool"><label class="form-check-label" for="hPool">@Dashboard.Resources.HomeTexts.Swimming_pool</label></div></div>
+                <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="HasMassage" id="hMassage"><label class="form-check-label" for="hMassage">@Dashboard.Resources.HomeTexts.Massage</label></div></div>
+                <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="HasBarber" id="hBarber"><label class="form-check-label" for="hBarber">@Dashboard.Resources.HomeTexts.Barber</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" name="HasJacuzziInRoom" id="hJac"><label class="form-check-label" for="hJac">@Dashboard.Resources.HomeTexts.Jacuzzi_in_room</label></div></div>
+            </div>
+
+            <hr class="my-3" />
+            <h6 class="fw-bold">@Dashboard.Resources.HomeTexts.Rooms</h6>
+
+            <div class="row g-3">
+                <!-- Business -->
+                <div class="col-12 col-lg-6">
+                    <div class="card p-3">
+                        <div class="fw-semibold mb-2">@Dashboard.Resources.HomeTexts.Business</div>
+                        <input type="hidden" name="Rooms[Business].ID" value="@Guid.NewGuid().ToString("N").Substring(0,8)" />
+                        <div class="row g-2">
+                            <div class="col-6"><input name="Rooms[Business].Name" class="form-control" placeholder="Name" /></div>
+                            <div class="col-6"><input name="Rooms[Business].Price" class="form-control" placeholder="Price" /></div>
+                            <div class="col-12"><input name="Rooms[Business].BioAr" class="form-control" placeholder="Bio (Arabic)" /></div>
+                            <div class="col-12"><input name="Rooms[Business].BioEn" class="form-control" placeholder="Bio (English)" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Double -->
+                <div class="col-12 col-lg-6">
+                    <div class="card p-3">
+                        <div class="fw-semibold mb-2">@Dashboard.Resources.HomeTexts.Double</div>
+                        <input type="hidden" name="Rooms[Double].ID" value="@Guid.NewGuid().ToString("N").Substring(0,8)" />
+                        <div class="row g-2">
+                            <div class="col-6"><input name="Rooms[Double].Name" class="form-control" placeholder="Name" /></div>
+                            <div class="col-6"><input name="Rooms[Double].Price" class="form-control" placeholder="Price" /></div>
+                            <div class="col-12"><input name="Rooms[Double].BioAr" class="form-control" placeholder="Bio (Arabic)" /></div>
+                            <div class="col-12"><input name="Rooms[Double].BioEn" class="form-control" placeholder="Bio (English)" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Family -->
+                <div class="col-12 col-lg-6">
+                    <div class="card p-3">
+                        <div class="fw-semibold mb-2">@Dashboard.Resources.HomeTexts.Family</div>
+                        <input type="hidden" name="Rooms[Family].ID" value="@Guid.NewGuid().ToString("N").Substring(0,8)" />
+                        <div class="row g-2">
+                            <div class="col-6"><input name="Rooms[Family].Name" class="form-control" placeholder="Name" /></div>
+                            <div class="col-6"><input name="Rooms[Family].Price" class="form-control" placeholder="Price" /></div>
+                            <div class="col-12"><input name="Rooms[Family].BioAr" class="form-control" placeholder="Bio (Arabic)" /></div>
+                            <div class="col-12"><input name="Rooms[Family].BioEn" class="form-control" placeholder="Bio (English)" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grand Suite -->
+                <div class="col-12 col-lg-6">
+                    <div class="card p-3">
+                        <div class="fw-semibold mb-2">@Dashboard.Resources.HomeTexts.Grand_Suite</div>
+                        <input type="hidden" name="Rooms[GrandSuite].ID" value="@Guid.NewGuid().ToString("N").Substring(0,8)" />
+                        <div class="row g-2">
+                            <div class="col-6"><input name="Rooms[GrandSuite].Name" class="form-control" placeholder="Name" /></div>
+                            <div class="col-6"><input name="Rooms[GrandSuite].Price" class="form-control" placeholder="Price" /></div>
+                            <div class="col-12"><input name="Rooms[GrandSuite].BioAr" class="form-control" placeholder="Bio (Arabic)" /></div>
+                            <div class="col-12"><input name="Rooms[GrandSuite].BioEn" class="form-control" placeholder="Bio (English)" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Single -->
+                <div class="col-12 col-lg-6">
+                    <div class="card p-3">
+                        <div class="fw-semibold mb-2">@Dashboard.Resources.HomeTexts.Single</div>
+                        <input type="hidden" name="Rooms[Single].ID" value="@Guid.NewGuid().ToString("N").Substring(0,8)" />
+                        <div class="row g-2">
+                            <div class="col-6"><input name="Rooms[Single].Name" class="form-control" placeholder="Name" /></div>
+                            <div class="col-6"><input name="Rooms[Single].Price" class="form-control" placeholder="Price" /></div>
+                            <div class="col-12"><input name="Rooms[Single].BioAr" class="form-control" placeholder="Bio (Arabic)" /></div>
+                            <div class="col-12"><input name="Rooms[Single].BioEn" class="form-control" placeholder="Bio (English)" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Suite -->
+                <div class="col-12 col-lg-6">
+                    <div class="card p-3">
+                        <div class="fw-semibold mb-2">@Dashboard.Resources.HomeTexts.Suite</div>
+                        <input type="hidden" name="Rooms[Suite].ID" value="@Guid.NewGuid().ToString("N").Substring(0,8)" />
+                        <div class="row g-2">
+                            <div class="col-6"><input name="Rooms[Suite].Name" class="form-control" placeholder="Name" /></div>
+                            <div class="col-6"><input name="Rooms[Suite].Price" class="form-control" placeholder="Price" /></div>
+                            <div class="col-12"><input name="Rooms[Suite].BioAr" class="form-control" placeholder="Bio (Arabic)" /></div>
+                            <div class="col-12"><input name="Rooms[Suite].BioEn" class="form-control" placeholder="Bio (English)" /></div>
+                        </div>
+                    </div>
+                </div>
+                <hr class="my-3" />
+                <h6 class="fw-bold">Facilities</h6>
+
+                <div id="facWrap" class="vstack gap-2"></div>
+                <button type="button" id="btnAddFac" class="btn btn-outline-primary btn-sm">@Dashboard.Resources.HomeTexts.__Add_facility</button>
+                <div class="form-text">
+                    Saved under <code>Fasilty/&lt;timestamp&gt;</code> with fields <code>{ ID, Name, NameEn, Price }</code>.
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Bio__Arabic_</label>
+            <textarea name="BioAr" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="col-12">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Bio__English_</label>
+            <textarea name="BioEn" class="form-control" rows="2"></textarea>
+        </div>
+
+        <div class="col-12">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Additionals</label>
+            <textarea name="additionals" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="col-12" id="roomServicesWrap">
+            <label class="form-label fw-bold">@Dashboard.Resources.HomeTexts.Room_services</label>
+            <textarea name="roomServices" id="roomServicesBox" class="form-control" rows="2"></textarea>
+        </div>
+
+        <div class="col-12 mt-2">
+            <button type="submit" class="btn btn-primary px-4">@Dashboard.Resources.HomeTexts.Save</button>
+            <a class="btn btn-outline-secondary" href="@Url.Action("Index")">@Dashboard.Resources.HomeTexts.Cancel</a>
+        </div>
+    }
+</div>
+
+@section Scripts{
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+document.addEventListener('DOMContentLoaded', function () {
+    // ------- Cities -------
+    const CC = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(cc));
+    const countrySel = document.getElementById('Country');
+    const citySel    = document.getElementById('City');
+
+    function fillCities(ctry, keepSelected = true){
+        const prev = keepSelected ? (citySel.value || "") : "";
+        const list = CC[ctry] || [];
+        citySel.innerHTML = "";
+        if (!list.length){
+            const o=document.createElement('option');
+            o.value=""; o.textContent="Select a country first";
+            citySel.appendChild(o);
+            return;
+        }
+        list.forEach(c=>{
+            const o=document.createElement('option');
+            o.textContent=c; o.value=c;
+            if (keepSelected && c === prev) o.selected = true;
+            citySel.appendChild(o);
+        });
+    }
+    fillCities('@defaultC', false);
+    countrySel.addEventListener('change', e => fillCities(e.target.value, false));
+
+    // ------- Map (improved geolocation + search) -------
+    const DEFAULT = { lat: 24.7136, lng: 46.6753 };
+
+    const map = L.map('map').setView([DEFAULT.lat, DEFAULT.lng], 8);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+
+    let marker = L.marker([DEFAULT.lat, DEFAULT.lng], { draggable: true }).addTo(map);
+    let accCircle = null;
+    let geoWatchId = null;         // FIX: single scoped watcher id
+    let geoAttempts = 0;
+
+    const latBox = document.getElementById('LatBox');
+    const lonBox = document.getElementById('LonBox');
+    const addrBox   = document.getElementById('addrBox');
+    const btnUseLocation  = document.getElementById('btnUseLocation');
+    const btnCenterInputs = document.getElementById('btnCenterInputs');
+    const btnSearch = document.getElementById('btnSearch');
+
+    function setBoxes(p) {
+        latBox && (latBox.value = Number(p.lat).toFixed(6));
+        lonBox && (lonBox.value = Number(p.lng).toFixed(6));
+    }
+    function setMarker(p, zoom){
+        marker.setLatLng(p);
+        if (zoom) map.setView([p.lat, p.lng], zoom);
+        setBoxes(p);
+        if (accCircle) { accCircle.setLatLng([p.lat, p.lng]); }
+    }
+    setBoxes(DEFAULT);
+
+    // Debounce helper
+    function debounce(fn, ms=350){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a),ms); }; }
+
+    // Optional reverse geocoding to fill addrBox on marker move
+    const reverseFill = debounce(async (p)=>{
+        if (!addrBox) return;
+        try{
+            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${p.lat}&lon=${p.lng}`;
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            const j = await res.json();
+            if (j && j.display_name) addrBox.value = j.display_name;
+        }catch(_){}
+    }, 600);
+
+    marker.on('dragend', e => {
+        const p = e.target.getLatLng();
+        setBoxes(p);
+        reverseFill(p);
+    });
+    map.on('click', e => {
+        marker.setLatLng(e.latlng);
+        setBoxes(e.latlng);
+        reverseFill(e.latlng);
+    });
+    setTimeout(() => map.invalidateSize(), 200);
+
+    function safeNum(v, d) {
+        const n = parseFloat((v || "").toString().replace(',', '.'));
+        return Number.isFinite(n) ? n : d;
+    }
+
+    // Inputs → map sync
+    function centerFromInputs(){
+        const a = safeNum(latBox?.value, DEFAULT.lat);
+        const b = safeNum(lonBox?.value, DEFAULT.lng);
+        setMarker({ lat: a, lng: b }, 15);
+    }
+    latBox && latBox.addEventListener('change', centerFromInputs);
+    lonBox && lonBox.addEventListener('change', centerFromInputs);
+
+    // --- Better "Use my location": refine via watchPosition + accuracy circle ---
+    function stopGeoWatch(){
+        if (geoWatchId != null){
+            try { navigator.geolocation.clearWatch(geoWatchId); } catch(_) {}
+            geoWatchId = null;
+        }
+    }
+
+    async function useMyLocation() {
+        if (!('geolocation' in navigator)) {
+            alert('Geolocation not supported by this browser.');
+            return;
+        }
+
+        // Check permission (for clearer guidance)
+        try {
+            if (navigator.permissions?.query) {
+                const p = await navigator.permissions.query({ name: 'geolocation' });
+                if (p.state === 'denied') {
+                    alert(
+                      'Location permission is blocked for this site.\n\n' +
+                      'Fix: lock icon (address bar) → Site settings → Location → Allow,\n' +
+                      'then reload and try again.'
+                    );
+                    return;
+                }
+            }
+        } catch(_) {}
+
+        // start/refine
+        geoAttempts = 0;
+        const opts = { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 };
+        if (!accCircle) accCircle = L.circle([DEFAULT.lat, DEFAULT.lng], { radius: 0 }).addTo(map);
+
+        stopGeoWatch(); // ensure only one watcher
+        geoWatchId = navigator.geolocation.watchPosition(
+            pos => {
+                geoAttempts++;
+                const lat = pos.coords.latitude, lng = pos.coords.longitude;
+                const acc = pos.coords.accuracy ?? 99999;
+
+                accCircle.setLatLng([lat,lng]).setRadius(acc);
+                setMarker({ lat, lng }, (geoAttempts === 1 ? 17 : null));
+
+                if (acc <= 25 || geoAttempts >= 5) stopGeoWatch(); // good enough or enough tries
+            },
+            err => {
+                stopGeoWatch();
+                alert(
+                    'Could not get a precise location: ' + err.message +
+                    '\n\nTips:\n• Turn on GPS/location services and Wi-Fi\n' +
+                    '• Allow Location for this site (lock icon → Site settings)\n' +
+                    '• Try being near a window/outdoors'
+                );
+            },
+            opts
+        );
+
+        // Safety stop after 15s on desktops
+        setTimeout(stopGeoWatch, 15000);
+    }
+
+    btnUseLocation && btnUseLocation.addEventListener('click', useMyLocation);
+    btnCenterInputs && btnCenterInputs.addEventListener('click', centerFromInputs);
+
+    // =========================
+    // Improved Search UX (no HTML changes needed)
+    // =========================
+
+    // 1) Create a wrapper around addrBox and a suggestion dropdown, both via JS
+    let suggestBox = null;
+    if (addrBox) {
+        // wrapper
+        const wrap = document.createElement('div');
+        wrap.style.position = 'relative';
+        wrap.style.maxWidth = '360px';
+        wrap.style.flex = '1 1 360px';
+
+        // Put wrapper exactly where addrBox currently is
+        const parent = addrBox.parentElement;
+        parent.insertBefore(wrap, addrBox);
+        wrap.appendChild(addrBox);
+
+        // dropdown
+        suggestBox = document.createElement('div');
+        suggestBox.id = 'addrSuggest';
+        suggestBox.style.display = 'none';
+        suggestBox.style.position = 'absolute';
+        suggestBox.style.left = '0';
+        suggestBox.style.right = '0';
+        suggestBox.style.top = '100%';
+        suggestBox.style.zIndex = '1000';
+        suggestBox.style.background = '#fff';
+        suggestBox.style.border = '1px solid #e5e7eb';
+        suggestBox.style.borderTop = 'none';
+        suggestBox.style.borderRadius = '0 0 10px 10px';
+        suggestBox.style.maxHeight = '260px';
+        suggestBox.style.overflow = 'auto';
+        suggestBox.style.boxShadow = '0 10px 24px rgba(15,23,42,.1)';
+        wrap.appendChild(suggestBox);
+
+        // minimal CSS for items
+        const style = document.createElement('style');
+        style.textContent = `
+          #addrSuggest .item{
+            padding:8px 10px; cursor:pointer; display:flex; gap:8px; align-items:flex-start;
+            border-top:1px solid #f1f5f9;
+          }
+          #addrSuggest .item:first-child{ border-top:none }
+          #addrSuggest .ttl{ font-weight:700; font-size:13px; color:#0f172a }
+          #addrSuggest .sub{ font-size:12px; color:#6b7280 }
+          #addrSuggest .item:hover, #addrSuggest .item.active{ background:#f8fafc; }
+        `;
+        document.head.appendChild(style);
+    }
+
+    // 2) geocode() keeps your lat,lng and Google Maps URL support + single-result fallback
+    async function geocode(q){
+        const m = q.trim().match(/(-?\d+(\.\d+)?)\s*,\s*(-?\d+(\.\d+)?)/);
+        if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[3]), label: q };
+
+        try{
+            const u = new URL(q);
+            const qp = u.searchParams.get('q');
+            if (qp){
+                const mm = qp.match(/(-?\d+(\.\d+)?)\s*,\s*(-?\d+(\.\d+)?)/);
+                if (mm) return { lat: parseFloat(mm[1]), lng: parseFloat(mm[3]), label: qp };
+            }
+        } catch(_) { /* not a URL; continue */ }
+
+        const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(q);
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        const arr = await res.json();
+        if (Array.isArray(arr) && arr.length){
+            return {
+                lat: parseFloat(arr[0].lat),
+                lng: parseFloat(arr[0].lon),
+                label: arr[0].display_name || q
+            };
+        }
+        throw new Error('Not found');
+    }
+
+    // 3) Suggestions (Nominatim)
+    async function fetchSuggestions(q){
+        const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&q=' + encodeURIComponent(q);
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        const arr = await res.json();
+        return (Array.isArray(arr) ? arr : []).map(x => ({
+            lat: parseFloat(x.lat),
+            lng: parseFloat(x.lon),
+            title: (x.display_name || '').split(',').slice(0,2).join(', ') || 'Result',
+            full:  x.display_name || '',
+        }));
+    }
+
+    function escapeHtml(s){
+        return (s||"").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    let suggestItems = [];
+    let activeIndex  = -1;
+
+    function clearSuggest(){
+        suggestItems = [];
+        activeIndex = -1;
+        if (!suggestBox) return;
+        suggestBox.style.display = 'none';
+        suggestBox.innerHTML = '';
+    }
+
+    function renderSuggest(list){
+        if (!suggestBox) return;
+        if (!list.length) { clearSuggest(); return; }
+        suggestItems = list;
+        activeIndex = 0;
+        suggestBox.innerHTML = list.map((it, i) =>
+          `<div class="item ${i===0?'active':''}" data-idx="${i}">
+             <div class="ttl">${escapeHtml(it.title)}</div>
+             <div class="sub">${escapeHtml(it.full)}</div>
+           </div>`
+        ).join('');
+        suggestBox.style.display = 'block';
+        // Click handler
+        suggestBox.querySelectorAll('.item').forEach(el=>{
+            el.addEventListener('click', ()=>{
+                const idx = parseInt(el.getAttribute('data-idx'), 10);
+                chooseSuggestion(idx);
+            });
+        });
+    }
+
+    function setActive(idx){
+        if (!suggestBox) return;
+        const nodes = suggestBox.querySelectorAll('.item');
+        nodes.forEach((n,i)=> n.classList.toggle('active', i===idx));
+        activeIndex = idx;
+    }
+
+    function chooseSuggestion(idx){
+        const it = suggestItems[idx];
+        if (!it) return;
+        addrBox.value = it.full;
+        setMarker({ lat: it.lat, lng: it.lng }, 17);
+        if (accCircle) accCircle.setLatLng([it.lat, it.lng]).setRadius(0);
+        clearSuggest();
+    }
+
+    const handleSuggest = debounce(async ()=>{
+        if (!addrBox) return;
+        const q = (addrBox.value || '').trim();
+        if (!q || q.length < 2){ clearSuggest(); return; }
+        try{
+            const list = await fetchSuggestions(q);
+            renderSuggest(list);
+        } catch(_){
+            clearSuggest();
+        }
+    }, 220);
+
+    addrBox && addrBox.addEventListener('input', handleSuggest);
+    addrBox && addrBox.addEventListener('keydown', (e)=>{
+        if (suggestBox && suggestBox.style.display === 'block' && suggestItems.length){
+            if (e.key === 'ArrowDown'){ e.preventDefault(); setActive(Math.min(activeIndex+1, suggestItems.length-1)); }
+            else if (e.key === 'ArrowUp'){ e.preventDefault(); setActive(Math.max(activeIndex-1, 0)); }
+            else if (e.key === 'Enter'){ e.preventDefault(); chooseSuggestion(activeIndex); }
+            else if (e.key === 'Escape'){ clearSuggest(); }
+        } else if (e.key === 'Enter'){
+            e.preventDefault();
+            doSearch();
+        }
+    });
+    document.addEventListener('click', (e)=>{
+        if (!suggestBox) return;
+        if (!suggestBox.contains(e.target) && e.target !== addrBox) clearSuggest();
+    });
+
+    // 4) Primary search button (fallback — unchanged behavior)
+    async function doSearch(){
+        if (!addrBox || !addrBox.value) return;
+        try{
+            const p = await geocode(addrBox.value);
+            setMarker({ lat: p.lat, lng: p.lng }, 17);
+            if (accCircle) accCircle.setLatLng([p.lat, p.lng]).setRadius(0);
+        } catch(e){
+            alert('Could not find that location. Try typing a street/area name or "24.7136, 46.6753".');
+        }
+    }
+    const debouncedSearch = debounce(doSearch, 300);
+    btnSearch && btnSearch.addEventListener('click', doSearch);
+
+    // (Keep debouncedSearch for other callers; Enter key uses doSearch directly)
+
+    // ------- Type-driven UI (Restaurant/Hotel panels + hide Entry/Sessions for Hotel) -------
+    const typeSel      = document.getElementById('TypeSel');
+    const restWrap     = document.getElementById('restTypes');
+    const hotelWrap    = document.getElementById('hotelWrap');
+    const entryWrap    = document.getElementById('entryWrap');
+    const sessionsWrap = document.getElementById('sessionsWrap');
+
+    function applyTypeUI(){
+        const t = typeSel.value;
+        if (restWrap)    restWrap.style.display     = (t === "3") ? "" : "none";
+        if (hotelWrap)   hotelWrap.style.display    = (t === "1") ? "" : "none";
+        if (entryWrap)   entryWrap.style.display    = (t === "1") ? "none" : "";
+        if (sessionsWrap) sessionsWrap.style.display = (t === "1") ? "none" : "";
+
+        // ⬇️ NEW: Room services visible only for Hotel
+        const roomWrap = document.getElementById('roomServicesWrap');
+        const roomBox = document.getElementById('roomServicesBox');
+        const isHotel = (t === "1");
+        if (roomWrap) roomWrap.style.display = isHotel ? "" : "none";
+        if (roomBox) roomBox.disabled = !isHotel;   // prevents posting when hidden
+    }
+    typeSel && typeSel.addEventListener('change', applyTypeUI);
+    applyTypeUI();
+
+    //if (!isHotel && roomBox) roomBox.value = "";
+
+    // ------- Facilities (Create) -------
+    const facWrap = document.getElementById('facWrap');
+    const btnAddFac = document.getElementById('btnAddFac');
+
+    function addFacRow(id = "", ar = "", en = "", price = "") {
+        const key = id || Date.now().toString(); // timestamp-like key
+        const row = document.createElement('div');
+        row.className = 'row g-2 fac-row align-items-end';
+        row.dataset.key = key;
+        row.innerHTML = `
+<input type="hidden" name="Fasilty[${key}].ID" value="${key}">
+<div class="col-md-4">
+  <label class="form-label small text-muted">Name (Arabic)</label>
+  <input class="form-control" name="Fasilty[${key}].Name" value="${ar}">
+</div>
+<div class="col-md-4">
+  <label class="form-label small text-muted">Name (English)</label>
+  <input class="form-control" name="Fasilty[${key}].NameEn" value="${en}">
+</div>
+<div class="col-md-3">
+  <label class="form-label small text-muted">Price</label>
+  <input class="form-control" name="Fasilty[${key}].Price" value="${price}">
+</div>
+<div class="col-md-1 d-grid">
+  <button type="button" class="btn btn-outline-danger btn-sm"
+          onclick="this.closest('.fac-row').remove()">×</button>
+</div>`;
+        facWrap.appendChild(row);
+    }
+    btnAddFac && btnAddFac.addEventListener('click', () => addFacRow());
+
+    // ------- Restaurant types chooser -------
+    const TYPES  = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.RestaurantTypes ?? new object[0]));
+    const listDiv = document.getElementById('typesList');
+    const search  = document.getElementById('typesSearch');
+    const hidden  = document.getElementById('TypeofRestaurant');
+    let selected  = new Set(); // empty on create
+
+    function repaint(filter=""){
+        listDiv.innerHTML = "";
+        const q = (filter||"").trim().toLowerCase();
+        TYPES.forEach(t=>{
+            const en = (t.en || "").toString();
+            const ar = (t.ar || "").toString();
+            if (q && !(en.toLowerCase().includes(q) || ar.toLowerCase().includes(q))) return;
+
+            const id = "rt-" + en.replace(/\s+/g,"_");
+            const row = document.createElement('div');
+            row.className = "form-check";
+            row.innerHTML = `<input class="form-check-input" type="checkbox" id="${id}" value="${en}">
+                             <label class="form-check-label" for="${id}">${en} — ${ar}</label>`;
+
+            const cb = row.querySelector('input');
+            cb.addEventListener('change', e=>{
+                if (e.target.checked) selected.add(en); else selected.delete(en);
+                hidden.value = Array.from(selected).join(',');
+            });
+
+            listDiv.appendChild(row);
+        });
+    }
+    if (search) search.addEventListener('input', e => repaint(e.target.value));
+    repaint();
+});
+    </script>
+    <script>
+        // Function to toggle "Valet with fees" visibility
+        function toggleValetFees() {
+            const hasValet = document.getElementById('hv');
+            const valetWithFeesDiv = document.getElementById('vwf').closest('.col-md-3');
+
+            if (hasValet.checked) {
+                valetWithFeesDiv.style.display = 'block';
+            } else {
+                document.getElementById('vwf').checked = false; // uncheck when hidden
+                valetWithFeesDiv.style.display = 'none';
+            }
+        }
+
+        // Attach event listener
+        document.getElementById('hv').addEventListener('change', toggleValetFees);
+
+        // Run on load (in case of page reload)
+        toggleValetFees();
+    </script>
+}

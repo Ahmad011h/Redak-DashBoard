@@ -1,0 +1,86 @@
+﻿@model IEnumerable<DashBoard.Models.Estate>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    Func<string, string> StatusText = s =>
+        s == "2" ? "Accepted" : (s == "3" ? "Rejected" : "Under review");
+
+    Func<string, string> StatusClass = s =>
+        s == "2" ? "bg-success-subtle text-success"
+                 : (s == "3" ? "bg-danger-subtle text-danger"
+                             : "bg-warning-subtle text-warning");
+
+    Func<string, string> TypeText = t =>
+        t == "1" ? "Hottel" : (t == "2" ? "Coffee" : "Restaurant");
+}
+<style>
+    .pill {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px
+    }
+
+    .btn-smx {
+        padding: .35rem .6rem;
+        font-size: .85rem
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="m-0">@Dashboard.Resources.HomeTexts.My_Estates</h3>
+    @if (ViewBag.CanAddEstate == true)
+    {
+<a class="btn btn-primary" href="@Url.Action("Create","Estates")">+ @Dashboard.Resources.HomeTexts.Add_Estate</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-muted">@Dashboard.Resources.HomeTexts.No_estates_yet__Click_Add_estate.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>@Dashboard.Resources.HomeTexts.Name_Arabic</th>
+                    <th>@Dashboard.Resources.HomeTexts.Name_English</th>
+                    <th>@Dashboard.Resources.HomeTexts.City</th>
+                    <th>@Dashboard.Resources.HomeTexts.Type</th>
+                    <th>@Dashboard.Resources.HomeTexts.Status</th>
+                    <th>@Dashboard.Resources.HomeTexts.Registered</th>
+                    <th class="text-end">@Dashboard.Resources.HomeTexts.Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td>@e.NameAr</td>
+                        <td>@e.NameEn</td>
+                        <td>@e.City</td>
+                        <td>@TypeText(e.Type)</td>
+                        <td><span class="pill @StatusClass(e.IsAccepted)">@StatusText(e.IsAccepted)</span></td>
+                        <td>
+                            @(e.DateOfRegisteredEstate != null? e.DateOfRegisteredEstate.Value.ToLocalTime().ToString("yyyy-MM-dd"): ""
+)
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-secondary btn-smx" href="@Url.Action("Details","Estates", new { cat = e.Category, id = e.EstateID })">@Dashboard.Resources.HomeTexts.View</a>
+                            <a class="btn btn-outline-primary btn-smx" href="@Url.Action("Edit","Estates", new { cat = e.Category, id = e.EstateID })">@Dashboard.Resources.HomeTexts.Edit</a>
+                            @using (Html.BeginForm("Delete", "Estates", FormMethod.Post, new { onsubmit = "return confirm('Delete this estate?');", @class = "d-inline" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                @Html.Hidden("cat", e.Category)
+                                @Html.Hidden("id", e.EstateID)
+                        <button class="btn btn-outline-danger btn-smx" type="submit">@Dashboard.Resources.HomeTexts.Delete</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

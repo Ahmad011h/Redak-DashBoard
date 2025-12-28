@@ -1,0 +1,230 @@
+﻿@model IEnumerable<DashBoard.Models.Post>
+@{
+    ViewBag.Title = "Posts";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Show ONLY accepted posts in the view as well (defensive)
+    var accepted = (Model ?? Enumerable.Empty<DashBoard.Models.Post>())
+                   .Where(p => p != null && string.Equals(p.Status, "1", StringComparison.Ordinal));
+
+    @functions{
+        public string FmtTs(object tsObj)
+        {
+            if (tsObj == null) return "";
+            long ms;
+            if (tsObj is long) ms = (long)tsObj;
+            else if (!long.TryParse(tsObj.ToString(), out ms)) return "";
+            return DateTimeOffset.FromUnixTimeMilliseconds(ms).ToLocalTime()
+                                 .ToString("yyyy-MM-dd HH:mm");
+        }
+    }
+    string me = ViewBag.MyUserId as string ?? "";
+    Func<long, string> fmt = ms => DateTimeOffset.FromUnixTimeMilliseconds(ms).ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="m-0">Posts</h3>
+    <a class="btn btn-primary" href="@Url.Action("Create","Posts")">New Post</a>
+</div>
+
+@if (!accepted.Any())
+{
+    <div class="alert alert-info">No posts yet.</div>
+}
+else
+{
+    foreach (var p in accepted)
+    {
+        // --- date: parse unix ms safely ---
+        var ts = 0L;
+        if (p.Date != null) { long.TryParse(p.Date.ToString(), out ts); }
+        var displayWhen = (ts > 0)
+            ? DateTimeOffset.FromUnixTimeMilliseconds(ts).ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+            : "";
+
+        // --- liked-by-user ---
+        bool userHasLiked = false;
+        var uidForLikes = (ViewBag.Uid as string) ?? (ViewBag.MyUserId as string);
+        if (!string.IsNullOrEmpty(uidForLikes) && p.likes != null && p.likes.users != null)
+        {
+            userHasLiked = p.likes.users.ContainsKey(uidForLikes);
+        }
+
+        // --- like count (int/long/string-safe) ---
+        int likeCount = 0;
+        if (p.likes != null)
+        {
+            try { likeCount = Convert.ToInt32(p.likes.count); } catch { }
+        }
+        var statusText = ((Func<string, string>)ViewBag.StatusText)(p.Status);
+
+        <div class="card shadow-sm mb-3" data-post="@p.PostId">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <span class="pill @(p.Status=="1" ? "ok" : "no")">
+                            @(((Func<string,string>)ViewBag.StatusText)(p.Status))
+                        </span>
+                        <div class="fw-bold">@p.Username</div>
+                        <div class="text-muted small">@displayWhen</div>
+                    </div>
+                    <div class="text-muted small">@p.EstateType #@p.EstateID</div>
+                </div>
+
+                @{
+                    var myUid = ViewBag.MyUserId as string;
+                    var myKeys = (ViewBag.OwnerEstateKeys as IEnumerable<string>) ?? Enumerable.Empty<string>();
+                    bool isAuthor = string.Equals(p.userId, myUid, StringComparison.Ordinal);
+                    var key = (p.EstateType ?? "") + "|" + (p.EstateID ?? "");
+                    bool isOwnEstate = myKeys.Contains(key);
+                    bool canDelete = isAuthor || isOwnEstate;
+                }
+                @if (canDelete)
+                {
+                    using (Html.BeginForm("Delete", "Posts", FormMethod.Post, new { @class = "ms-auto" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@p.PostId" />
+                        <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this post?');">
+                            <i class="bi bi-trash"></i> Delete
+                        </button>
+                    }
+                }
+
+                @if (!string.IsNullOrWhiteSpace(p.Description))
+                {<p class="mt-2">@p.Description</p>}
+
+                @if (p.ImageUrls != null && p.ImageUrls.Any())
+                {
+                    <div class="row g-2 mt-2">
+                        @foreach (var url in p.ImageUrls)
+                        {
+                            <div class="col-6 col-md-4">
+                                <img src="@url" class="w-100 rounded" style="object-fit:cover;height:180px" />
+                            </div>
+                        }
+                    </div>
+                }
+
+                @if (p.VideoUrls != null && p.VideoUrls.Any())
+                {
+                    <div class="row g-2 mt-2">
+                        @foreach (var url in p.VideoUrls)
+                        {
+                            <div class="col-12">
+                                <video controls class="w-100 rounded" style="max-height:420px">
+                                    <source src="@url" />
+                                </video>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <form class="comment-form mt-2" method="post" action="@Url.Action("AddComment","Posts")">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@p.PostId" />
+
+                    <div class="small text-muted mt-1">
+                        Comments (<span data-role="comment-count">@((p.comments != null) ? p.comments.count : 0)</span>)
+                    </div>
+
+                    <div class="mt-2" data-role="comment-list">
+                        @if (p.comments != null && p.comments.list != null && p.comments.list.Any())
+                        {
+                            foreach (var c in p.comments.list.OrderByDescending(kv => kv.Value.timestamp).Take(5))
+                            {
+                                <div class="mb-2">
+                                    <div class="small"><strong>@c.Value.userName</strong> · @fmt(c.Value.timestamp)</div>
+                                    <div>@c.Value.text</div>
+                                </div>
+                            }
+                        }
+                    </div>
+                    <div class="input-group input-group-sm">
+                        <input name="text" class="form-control" placeholder="Write a comment…" />
+                        <button class="btn btn-primary" type="submit">Post</button>
+                    </div>
+                </form>
+
+                <div class="d-flex align-items-center gap-3 mt-3">
+                    <form class="like-form d-inline" method="post" action="@Url.Action("ToggleLike","Posts")">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@p.PostId" />
+                        <button type="submit"
+                                data-role="like"
+                                class="btn btn-sm @(userHasLiked ? "btn-danger" : "btn-outline-danger")">
+                            <i class="bi bi-heart@(userHasLiked ? "-fill" : "")"></i>
+                            <span data-role="like-count">@likeCount</span>
+                        </button>
+                    </form>
+                </div>
+
+                <hr />
+                <div id="af-token" class="d-none">@Html.AntiForgeryToken()</div>
+                <div class="comments-list mt-2"></div>
+            </div>
+        </div>
+    }
+}
+@section Scripts{
+    <script>
+        (function () {
+            function fmt(ts) {
+                const d = new Date(parseInt(ts, 10));
+                return d.toLocaleString();
+            }
+            document.querySelectorAll('form.like-form').forEach(function (frm) {
+                frm.addEventListener('submit', function (ev) {
+                    ev.preventDefault();
+                    const fd = new FormData(frm);
+                    fetch(frm.action, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                        .then(r => r.json()).then(j => {
+                            if (!j.ok) return;
+                            const btn = frm.querySelector('[data-role=like]');
+                            const span = frm.querySelector('[data-role=like-count]');
+                            if (span) span.textContent = j.count;
+                            if (btn) {
+                                btn.classList.toggle('btn-danger', j.liked === true);
+                                btn.classList.toggle('btn-outline-danger', j.liked !== true);
+                                const icon = btn.querySelector('i');
+                                if (icon) {
+                                    icon.classList.toggle('bi-heart-fill', j.liked === true);
+                                    icon.classList.toggle('bi-heart', j.liked !== true);
+                                }
+                            }
+                        }).catch(() => { });
+                });
+            });
+            document.querySelectorAll('form.comment-form').forEach(function (frm) {
+                frm.addEventListener('submit', function (ev) {
+                    ev.preventDefault();
+                    const fd = new FormData(frm);
+                    const postId = fd.get('id');
+                    fetch(frm.action, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                        .then(r => r.json()).then(j => {
+                            if (!j.ok) return;
+                            const input = frm.querySelector('input[name=text]');
+                            if (input) { input.value = ''; input.focus(); }
+                            const root = document.querySelector('[data-post="' + postId + '"]') || frm;
+                            const cnt = root.querySelector('[data-role=comment-count]');
+                            if (cnt) cnt.textContent = j.count;
+                            let host = root.querySelector('[data-role=comment-list]');
+                            if (!host) {
+                                host = document.createElement('div');
+                                host.setAttribute('data-role', 'comment-list');
+                                host.className = 'mt-2';
+                                root.appendChild(host);
+                            }
+                            if (j.comment) {
+                                const div = document.createElement('div');
+                                div.className = 'mb-2';
+                                div.innerHTML =
+                                    `<div class="small"><strong>${j.comment.userName || 'User'}</strong> · ${fmt(j.comment.timestamp)}</div>
+                                         <div>${j.comment.text || ''}</div>`;
+                                host.prepend(div);
+                            }
+                        }).catch(() => { });
+                });
+            });
+        })();
+    </script>
+}

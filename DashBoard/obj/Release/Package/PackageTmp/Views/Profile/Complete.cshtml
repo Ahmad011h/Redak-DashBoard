@@ -1,0 +1,234 @@
+﻿@model DashBoard.Models.CompleteProfileViewModel
+@{
+    Layout = null;
+    ViewBag.Title = "Complete your profile";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>@ViewBag.Title</title>
+    <style>
+    :root{
+        --overlay: rgba(15,23,42,.65);
+        --card:#fff; --border:#e5e7eb; --muted:#6b7280; --text:#0f172a;
+        --brand:#2563eb; --brand2:#4f46e5;
+        --err:#7f1d1d; --errbg:#fee2e2; --errbd:#fecaca;
+    }
+
+    html,body{height:100%}
+    body{margin:0;background:var(--overlay);font-family:Segoe UI,Roboto,Arial,sans-serif;color:var(--text)}
+
+    .modal{min-height:100%;display:flex;align-items:center;justify-content:center;padding:22px}
+    .card{
+        width:min(860px,96vw);background:var(--card);
+        border:1px solid var(--border);border-radius:18px;
+        box-shadow:0 18px 48px rgba(15,23,42,.35);overflow:hidden
+    }
+
+    .hdr{
+        background:linear-gradient(135deg,var(--brand),var(--brand2));
+        color:#fff;padding:18px 22px;display:flex;align-items:center;gap:14px
+    }
+    .hdr .badge{
+        width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.18);
+        display:grid;place-items:center;font-weight:800;letter-spacing:.5px
+    }
+    .hdr h2{margin:0;font-size:20px}
+    .hdr .sub{font-size:13px;opacity:.9}
+
+    .body{padding:18px 22px}
+
+    .section{
+        margin:8px 0 14px;font-size:13px;font-weight:800;color:#111827;
+        display:flex;align-items:center;gap:8px
+    }
+    .section:before{
+        content:"";width:8px;height:8px;border-radius:50%;
+        background:linear-gradient(135deg,var(--brand),var(--brand2));
+        display:inline-block
+    }
+
+    /* --- FORM GRID --- */
+    .row{display:grid;gap:16px}
+    .row-2{grid-template-columns:1fr 1fr}
+    @@media (max-width:760px){ .row-2{grid-template-columns:1fr} }
+
+    .field{display:flex;flex-direction:column}
+    label{font-size:12px;font-weight:800;color:#111827;margin-bottom:6px}
+
+    /* unified height / look */
+    .input{
+        width:100%;height:44px;box-sizing:border-box;
+        padding:10px 14px;border:1px solid var(--border);border-radius:12px;font-size:14px;
+        transition:border-color .15s ease, box-shadow .15s ease;
+        background:#fff;
+    }
+    input.input{line-height:22px}
+    select.input{padding-right:38px}
+    .input:focus{
+        outline:none;border-color:var(--brand);box-shadow:0 0 0 4px rgba(37,99,235,.12)
+    }
+
+    .alert{padding:10px 12px;border-radius:10px;margin:10px 0 14px;font-size:14px}
+    .alert.err{background:var(--errbg);border:1px solid var(--errbd);color:var(--err)}
+    .muted{color:var(--muted);font-size:12px;margin-top:6px}
+
+    .actions{
+        display:flex;gap:10px;justify-content:flex-end;margin-top:18px;
+        padding-top:14px;border-top:1px solid var(--border);background:#fafafa;border-bottom-left-radius:18px;border-bottom-right-radius:18px
+    }
+    .btn{
+        background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border:none;
+        font-weight:800;border-radius:12px;padding:10px 16px;cursor:pointer;
+        transition:filter .15s ease, transform .05s ease
+    }
+    .btn:hover{filter:brightness(1.05)} .btn:active{transform:translateY(1px)}
+    .btn.outline{background:#fff;color:#111827;border:1px solid var(--border)}
+    </style>
+</head>
+<body>
+    <div class="modal">
+        <div class="card">
+            <div class="hdr">
+                <div class="badge">ID</div>
+                <div>
+                    <h2>@ViewBag.Title</h2>
+                    <div class="sub">Please fill in the remaining details to continue.</div>
+                </div>
+            </div>
+
+            <div class="body">
+                @if (!ViewData.ModelState.IsValid)
+                {<div class="alert err">Please fix the highlighted fields below.</div>}
+
+                @using (Html.BeginForm("Complete", "Profile", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+
+                    @Html.HiddenFor(m => m.Email)
+                    @Html.HiddenFor(m => m.PhoneNumber)
+
+                    <div class="section">Personal information</div>
+
+                    <!-- First row: first & second name -->
+                    <div class="row row-2">
+                        <div class="field">
+                            <label>First name</label>
+                            @Html.TextBoxFor(m => m.FirstName, new { @class = "input", placeholder = "First name" })
+                            @Html.ValidationMessageFor(m => m.FirstName, "", new { @class = "muted" })
+                        </div>
+
+                        <div class="field">
+                            <label>Second name</label>
+                            @Html.TextBoxFor(m => m.SecondName, new { @class = "input", placeholder = "(optional)" })
+                            @Html.ValidationMessageFor(m => m.SecondName, "", new { @class = "muted" })
+                        </div>
+                    </div>
+
+                    <!-- Full width: last name -->
+                    <div class="row">
+                        <div class="field">
+                            <label>Last name</label>
+                            @Html.TextBoxFor(m => m.LastName, new { @class = "input", placeholder = "Last name" })
+                            @Html.ValidationMessageFor(m => m.LastName, "", new { @class = "muted" })
+                        </div>
+                    </div>
+
+                    <div class="section" style="margin-top:6px">Location</div>
+
+                    <!-- Country & City -->
+                    <div class="row row-2">
+                        <div class="field">
+                            <label>Country</label>
+                            @Html.DropDownListFor(
+                              m => m.Country,
+                              new SelectList(new[]{
+                                  "Saudi Arabia","United Arab Emirates","Qatar","Bahrain","Kuwait",
+                                  "Oman","Yemen","Jordan","Lebanon","Syria","Iraq",
+                                  "Egypt","Palestine","Israel","Iran","Turkey"
+                              }, Model.Country),
+                              new { @class = "input", id = "country" })
+                            @Html.ValidationMessageFor(m => m.Country, "", new { @class = "muted" })
+                        </div>
+
+                        <div class="field">
+                            <label>City</label>
+                            @Html.DropDownListFor(
+                              m => m.City,
+                              new SelectList(new string[] { Model.City ?? "Select a country first" }, Model.City),
+                              new { @class = "input", id = "city" })
+                            @Html.ValidationMessageFor(m => m.City, "", new { @class = "muted" })
+                        </div>
+                    </div>
+
+                    <!-- Full width: region -->
+                    <div class="row">
+                        <div class="field">
+                            <label>Region / District</label>
+                            @Html.TextBoxFor(m => m.Region, new { @class = "input", placeholder = "Province / Governorate / District" })
+                            @Html.ValidationMessageFor(m => m.Region, "", new { @class = "muted" })
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <a href="@Url.Action("Index","Estates")" class="btn outline">Cancel</a>
+                        <button class="btn" type="submit">Save &amp; Continue</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <script>
+// Middle East country -> cities
+const CITIES = {
+  "Saudi Arabia": ["Riyadh","Jeddah","Makkah","Madinah","Dammam","Khobar","Taif","Abha","Tabuk","Hail"],
+  "United Arab Emirates": ["Dubai","Abu Dhabi","Sharjah","Ajman","Al Ain","Ras Al Khaimah","Fujairah","Umm Al Quwain"],
+  "Qatar": ["Doha","Al Rayyan","Al Wakrah","Al Khor"],
+  "Bahrain": ["Manama","Muharraq","Riffa","Isa Town"],
+  "Kuwait": ["Kuwait City","Hawalli","Farwaniya","Salmiya"],
+  "Oman": ["Muscat","Salalah","Sohar","Nizwa","Sur"],
+  "Yemen": ["Sana'a","Aden","Taiz","Ibb","Hodeidah"],
+  "Jordan": ["Amman","Zarqa","Irbid","Aqaba","Mafraq"],
+  "Lebanon": ["Beirut","Tripoli","Sidon","Byblos","Zahle"],
+  "Syria": ["Damascus","Aleppo","Homs","Hama","Latakia"],
+  "Iraq": ["Baghdad","Basra","Erbil","Najaf","Karbala","Mosul"],
+  "Egypt": ["Cairo","Giza","Alexandria","Mansoura","Tanta","Asyut","Sohag"],
+  "Palestine": ["Ramallah","Gaza","Hebron","Nablus","Jenin"],
+  "Israel": ["Jerusalem","Tel Aviv","Haifa","Beersheba"],
+  "Iran": ["Tehran","Isfahan","Mashhad","Shiraz","Tabriz"],
+  "Turkey": ["Istanbul","Ankara","Izmir","Bursa","Antalya","Gaziantep"]
+};
+
+(function(){
+  const country = document.getElementById("country");
+  const city = document.getElementById("city");
+
+  function fillCities(selCountry, selectedCity){
+    const list = CITIES[selCountry] || [];
+    city.innerHTML = "";
+    if (!list.length) {
+      const opt = document.createElement("option");
+      opt.textContent = "Select a country first";
+      opt.value = "";
+      city.appendChild(opt);
+      return;
+    }
+    list.forEach(c=>{
+      const o = document.createElement("option");
+      o.value = c; o.textContent = c;
+      if (c === selectedCity) o.selected = true;
+      city.appendChild(o);
+    });
+  }
+
+  // Initial load from model values
+  fillCities(country.value, "@(Model.City ?? "")");
+
+  country.addEventListener("change", () => fillCities(country.value, ""));
+})();
+    </script>
+</body>
+</html>

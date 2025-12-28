@@ -1,0 +1,742 @@
+﻿@model DashBoard.Models.Estate
+@{
+    ViewBag.Title = "Edit Estate";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var cc = (Dictionary<string, string[]>)ViewBag.CC;
+    var countries = (List<string>)ViewBag.Countries;
+    var bucket = (string)(ViewBag.Bucket ?? "dmbook-db210.appspot.com");
+}
+<div class="card p-3 p-md-4 shadow-sm">
+    <h3 class="mb-3">Edit Estate — @(!string.IsNullOrWhiteSpace(Model.NameAr) ? Model.NameAr : Model.NameEn)</h3>
+
+    @{
+        // Rooms dictionary from the model (namespace-level type)
+        var R = Model.Rooms ?? new System.Collections.Generic.Dictionary<string, DashBoard.Models.RoomInfo>();
+
+        // Helper to read one property from a room safely
+        Func<string, string, string> RV = (k, prop) =>
+        {
+            DashBoard.Models.RoomInfo ri;
+            if (R != null && R.TryGetValue(k, out ri) && ri != null)
+            {
+                switch (prop)
+                {
+                    case "ID": return ri.ID ?? "";
+                    case "Name": return ri.Name ?? "";
+                    case "BioAr": return ri.BioAr ?? "";
+                    case "BioEn": return ri.BioEn ?? "";
+                    case "Price": return ri.Price ?? "";
+                }
+            }
+            return "";
+        };
+    }
+    @using (Html.BeginForm("Edit", "Estates",
+        new { cat = Model.Category, id = Model.EstateID },
+        FormMethod.Post,
+        new { enctype = "multipart/form-data", @class = "row g-3" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.Hidden("cat", Model.Category)
+        @Html.Hidden("id", Model.EstateID)
+
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Type</label>
+            <select name="Type" id="TypeSel" class="form-select" required>
+                <option value="3" @(Model.Type == "3" ? "selected" : "")>Restaurant</option>
+                <option value="2" @(Model.Type == "2" ? "selected" : "")>Coffee</option>
+                <option value="1" @(Model.Type == "1" ? "selected" : "")>Hotel (hottle)</option>
+            </select>
+        </div>
+
+        <div class="col-md-3" id="entryWrap" style="display:@(Model.Type=="1"?"none":"")">
+            <label class="form-label fw-bold">Entry</label>
+            <select name="Entry" class="form-select">
+                <option @(Model.Entry == "Familial" ? "selected" : "")>Familial</option>
+                <option @(Model.Entry == "Single" ? "selected" : "")>Single</option>
+                <option @(Model.Entry == "mixed" ? "selected" : "")>mixed</option>
+            </select>
+        </div>
+
+
+        var sessStr = (Model != null && !string.IsNullOrEmpty(Model.Sessions)) ? Model.Sessions : "";
+        Func<string, string> chk = v =>
+             (sessStr.IndexOf(v, System.StringComparison.OrdinalIgnoreCase) >= 0) ? "checked" : "";
+
+        @*<div class="col-md-3">
+                <label class="form-label fw-bold">Sessions</label>
+                <select name="Sessions" class="form-select">
+                    <option @(Model.Sessions == "Internal session" ? "selected" : "")>Internal session</option>
+                    <option @(Model.Sessions == "external session" ? "selected" : "")>external session</option>
+                    <option @(Model.Sessions == "private session" ? "selected" : "")>private session</option>
+                </select>
+            </div>*@
+
+
+        //var sessStr = Model?.Sessions ?? "";
+        //Func<string, string> chk = val =>
+        //    (sessStr.IndexOf(val, System.StringComparison.OrdinalIgnoreCase) >= 0) ? "checked" : "";
+
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Sessions</label>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="Sessions" id="sessInt" value="Internal sessions" @chk("Internal sessions") />
+                <label class="form-check-label" for="sessInt">Internal sessions</label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="Sessions" id="sessExt" value="External sessions" @chk("External sessions") />
+                <label class="form-check-label" for="sessExt">External sessions</label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="Sessions" id="sessPriv" value="Private session" @chk("Private sessions") />
+                <label class="form-check-label" for="sessPriv">Private sessions</label>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Owner name</label>
+            <input type="text" name="OwnerName" value="@Model.OwnerName" class="form-control" readonly />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Name (Arabic)</label>
+            <input type="text" name="NameAr" value="@Model.NameAr" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Name (English)</label>
+            <input type="text" name="NameEn" value="@Model.NameEn" class="form-control" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Branch (Arabic)</label>
+            <input type="text" name="BranchAr" value="@Model.BranchAr" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Branch (English)</label>
+            <input type="text" name="BranchEn" value="@Model.BranchEn" class="form-control" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label fw-bold">Country</label>
+            <select id="Country" name="Country" class="form-select">
+                @foreach (var c in countries)
+                {
+                    <option @(c == Model.Country ? "selected" : "")>@c</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-bold">City</label>
+            <select id="City" name="City" class="form-select"></select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-bold">State/Region</label>
+            <input type="text" name="State" value="@Model.State" class="form-control" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Phone</label>
+            <input type="text" name="EstatePhoneNumber" value="@Model.EstatePhoneNumber" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Menu link</label>
+            <input type="text" name="MenuLink" value="@Model.MenuLink" class="form-control" />
+        </div>
+
+        <!-- Add more images -->
+        <div class="col-12">
+            <div class="alert alert-secondary py-2">
+                <strong>Add images</strong> — saved under
+                <code>gs://@bucket/@Model.EstateID/</code>
+            </div>
+            <input type="file" name="NewPhotos" multiple accept="image/*" class="form-control" />
+        </div>
+
+        <!-- Existing images (inline delete without nested forms) -->
+        <div class="col-12">
+            <label class="form-label fw-bold">Images</label>
+            @if (Model.ImageUrls != null && Model.ImageUrls.Any())
+            {
+                <div class="row g-3">
+                    @{
+                        var i = 0;
+                    }
+                    @foreach (var url in Model.ImageUrls)
+                    {
+                        <div class="col-6 col-md-3">
+                            <div class="position-relative border rounded-3 overflow-hidden">
+                                <img src="@url" class="w-100" style="height:150px;object-fit:cover" />
+                                <button type="submit"
+                                        class="btn btn-sm btn-light border position-absolute"
+                                        style="top:6px;right:6px"
+                                        onclick="return confirm('Remove this image?');"
+                                        formaction="@Url.Action("DeleteImage","Estates")"
+                                        formmethod="post"
+                                        name="index"
+                                        value="@i">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                        i++;
+                    }
+                </div>
+            }
+            else
+            { <div class="text-muted">No images yet.</div>}
+        </div>
+
+        <!-- Map -->
+        <div class="col-12">
+            <label class="form-label fw-bold">Location</label>
+
+            <div class="d-flex gap-2 mb-2">
+                <button type="button" id="btnUseLocation" class="btn btn-outline-primary btn-sm">Use my location</button>
+                <button type="button" id="btnCenterInputs" class="btn btn-outline-secondary btn-sm">Center to current lat/lon</button>
+            </div>
+
+            <div id="map" style="height: 320px; border-radius:12px; border:1px solid #e5e7eb"></div>
+            <div class="row g-3 mt-1">
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Latitude</label>
+                    <input id="LatBox" name="Lat" type="text"
+                           value="@( (Model != null && Model.Lat.HasValue)
+                 ? Model.Lat.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                 : "" )"
+                           class="form-control" readonly />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Longitude</label>
+                    <input id="LonBox" name="Lon" type="text"
+                           value="@( (Model != null && Model.Lon.HasValue)
+                 ? Model.Lon.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                 : "" )"
+                           class="form-control" readonly />
+                </div>
+            </div>
+        </div>
+
+        <!-- Lounges -->
+        <div class="col-12">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="form-check mt-4">
+                        <input class="form-check-input" type="checkbox" name="IsThereBreakfastLounge" id="br" @(Model.IsThereBreakfastLounge == "1" ? "checked" : "") />
+                        <label for="br" class="form-check-label">Breakfast lounge</label>
+                    </div>
+                    <input type="text" name="BreakfastLoungePrice" value="@Model.BreakfastLoungePrice" class="form-control mt-1" placeholder="Price" />
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check mt-4">
+                        <input class="form-check-input" type="checkbox" name="IsThereLaunchLounge" id="ln" @(Model.IsThereLaunchLounge == "1" ? "checked" : "") />
+                        <label for="ln" class="form-check-label">Launch lounge</label>
+                    </div>
+                    <input type="text" name="LaunchLoungePrice" value="@Model.LaunchLoungePrice" class="form-control mt-1" placeholder="Price" />
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check mt-4">
+                        <input class="form-check-input" type="checkbox" name="IsThereDinnerLounge" id="dn" @(Model.IsThereDinnerLounge == "1" ? "checked" : "") />
+                        <label for="dn" class="form-check-label">Dinner lounge</label>
+                    </div>
+                    <input type="text" name="DinnerLoungePrice" value="@Model.DinnerLoungePrice" class="form-control mt-1" placeholder="Price" />
+                </div>
+            </div>
+        </div>
+<style>
+    .col-md-3:has(#vwf) {
+        transition: opacity 0.3s ease;
+    }
+</style>
+        <!-- Toggles -->
+        <div class="col-12">
+            <div class="row g-3">
+                <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="HasKidsArea" id="hk" @(Model.HasKidsArea == "1" ? "checked" : "") /><label for="hk" class="form-check-label">Kids area</label></div></div>
+                <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="HasValet" id="hv" @(Model.HasValet == "1" ? "checked" : "") /><label for="hv" class="form-check-label">Valet</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" name="ValetWithFees" id="vwf" @(Model.ValetWithFees == "1" ? "checked" : "") /><label for="vwf" class="form-check-label">Valet with fees</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" name="IsSmokingAllowed" id="sm" @(Model.IsSmokingAllowed == "1" ? "checked" : "") /><label for="sm" class="form-check-label">Smoking allowed</label></div></div>
+                <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="Music" id="mu" @(Model.Music == "1" ? "checked" : "") /><label for="mu" class="form-check-label">Music</label></div></div>
+            </div>
+        </div>
+
+        <!-- RESTAURANT types (only when Type=3) -->
+        <div id="restTypes" class="col-12" style="display:@(Model.Type=="3" ? "block":"none")">
+            <label class="form-label fw-bold">Type of Restaurant (choose at least one)</label>
+            <input id="typesSearch" type="text" class="form-control mb-2" placeholder="Search (English or Arabic)" />
+            <div id="typesList" class="border rounded p-2" style="max-height:220px; overflow:auto"></div>
+            <input type="hidden" name="TypeofRestaurant" id="TypeofRestaurant" value="@Model.TypeofRestaurant" />
+        </div>
+        <!-- HOTEL EXTRAS (visible when Type == 1) -->
+        <div id="hotelWrap" class="col-12" style="display:@(Model.Type=="1" ? "block":"none")">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Starting price</label>
+                    <input name="Price" value="@Model.Price" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Last price</label>
+                    <input name="PriceLast" value="@Model.PriceLast" class="form-control" />
+                </div>
+            </div>
+
+            <div class="row g-3 mt-1">
+                <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="HasGym" id="hGym" @(Model.HasGym == "1" ? "checked" : "")><label class="form-check-label" for="hGym">Gym</label></div></div>
+                <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="HasSwimmingPool" id="hPool" @(Model.HasSwimmingPool == "1" ? "checked" : "")><label class="form-check-label" for="hPool">Swimming pool</label></div></div>
+                <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="HasMassage" id="hMassage" @(Model.HasMassage == "1" ? "checked" : "")><label class="form-check-label" for="hMassage">Massage</label></div></div>
+                <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="HasBarber" id="hBarber" @(Model.HasBarber == "1" ? "checked" : "")><label class="form-check-label" for="hBarber">Barber</label></div></div>
+                <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" name="HasJacuzziInRoom" id="hJac" @(Model.HasJacuzziInRoom == "1" ? "checked" : "")><label class="form-check-label" for="hJac">Jacuzzi in room</label></div></div>
+            </div>
+
+            <hr class="my-3" />
+            <h6 class="fw-bold">Rooms</h6>
+
+            <div class="row g-3">
+                <!-- Business -->
+                <div class="col-12 col-lg-6">
+                    <div class="card p-3">
+                        <div class="fw-semibold mb-2">Business</div>
+                        <input type="hidden" name="Rooms[Business].ID" value="@RV("Business","ID")" />
+                        <div class="row g-2">
+                            <div class="col-6"><input name="Rooms[Business].Name" value="@RV("Business","Name")" class="form-control" placeholder="Name" /></div>
+                            <div class="col-6"><input name="Rooms[Business].Price" value="@RV("Business","Price")" class="form-control" placeholder="Price" /></div>
+                            <div class="col-12"><input name="Rooms[Business].BioAr" value="@RV("Business","BioAr")" class="form-control" placeholder="Bio (Arabic)" /></div>
+                            <div class="col-12"><input name="Rooms[Business].BioEn" value="@RV("Business","BioEn")" class="form-control" placeholder="Bio (English)" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Double -->
+                <div class="col-12 col-lg-6">
+                    <div class="card p-3">
+                        <div class="fw-semibold mb-2">Double</div>
+                        <input type="hidden" name="Rooms[Double].ID" value="@RV("Double","ID")" />
+                        <div class="row g-2">
+                            <div class="col-6"><input name="Rooms[Double].Name" value="@RV("Double","Name")" class="form-control" placeholder="Name" /></div>
+                            <div class="col-6"><input name="Rooms[Double].Price" value="@RV("Double","Price")" class="form-control" placeholder="Price" /></div>
+                            <div class="col-12"><input name="Rooms[Double].BioAr" value="@RV("Double","BioAr")" class="form-control" placeholder="Bio (Arabic)" /></div>
+                            <div class="col-12"><input name="Rooms[Double].BioEn" value="@RV("Double","BioEn")" class="form-control" placeholder="Bio (English)" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Family -->
+                <div class="col-12 col-lg-6">
+                    <div class="card p-3">
+                        <div class="fw-semibold mb-2">Family</div>
+                        <input type="hidden" name="Rooms[Family].ID" value="@RV("Family","ID")" />
+                        <div class="row g-2">
+                            <div class="col-6"><input name="Rooms[Family].Name" value="@RV("Family","Name")" class="form-control" placeholder="Name" /></div>
+                            <div class="col-6"><input name="Rooms[Family].Price" value="@RV("Family","Price")" class="form-control" placeholder="Price" /></div>
+                            <div class="col-12"><input name="Rooms[Family].BioAr" value="@RV("Family","BioAr")" class="form-control" placeholder="Bio (Arabic)" /></div>
+                            <div class="col-12"><input name="Rooms[Family].BioEn" value="@RV("Family","BioEn")" class="form-control" placeholder="Bio (English)" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grand Suite -->
+                <div class="col-12 col-lg-6">
+                    <div class="card p-3">
+                        <div class="fw-semibold mb-2">Grand Suite</div>
+                        <input type="hidden" name="Rooms[GrandSuite].ID" value="@RV("GrandSuite","ID")" />
+                        <div class="row g-2">
+                            <div class="col-6"><input name="Rooms[GrandSuite].Name" value="@RV("GrandSuite","Name")" class="form-control" placeholder="Name" /></div>
+                            <div class="col-6"><input name="Rooms[GrandSuite].Price" value="@RV("GrandSuite","Price")" class="form-control" placeholder="Price" /></div>
+                            <div class="col-12"><input name="Rooms[GrandSuite].BioAr" value="@RV("GrandSuite","BioAr")" class="form-control" placeholder="Bio (Arabic)" /></div>
+                            <div class="col-12"><input name="Rooms[GrandSuite].BioEn" value="@RV("GrandSuite","BioEn")" class="form-control" placeholder="Bio (English)" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Single -->
+                <div class="col-12 col-lg-6">
+                    <div class="card p-3">
+                        <div class="fw-semibold mb-2">Single</div>
+                        <input type="hidden" name="Rooms[Single].ID" value="@RV("Single","ID")" />
+                        <div class="row g-2">
+                            <div class="col-6"><input name="Rooms[Single].Name" value="@RV("Single","Name")" class="form-control" placeholder="Name" /></div>
+                            <div class="col-6"><input name="Rooms[Single].Price" value="@RV("Single","Price")" class="form-control" placeholder="Price" /></div>
+                            <div class="col-12"><input name="Rooms[Single].BioAr" value="@RV("Single","BioAr")" class="form-control" placeholder="Bio (Arabic)" /></div>
+                            <div class="col-12"><input name="Rooms[Single].BioEn" value="@RV("Single","BioEn")" class="form-control" placeholder="Bio (English)" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Suite -->
+                <div class="col-12 col-lg-6">
+                    <div class="card p-3">
+                        <div class="fw-semibold mb-2">Suite</div>
+                        <input type="hidden" name="Rooms[Suite].ID" value="@RV("Suite","ID")" />
+                        <div class="row g-2">
+                            <div class="col-6"><input name="Rooms[Suite].Name" value="@RV("Suite","Name")" class="form-control" placeholder="Name" /></div>
+                            <div class="col-6"><input name="Rooms[Suite].Price" value="@RV("Suite","Price")" class="form-control" placeholder="Price" /></div>
+                            <div class="col-12"><input name="Rooms[Suite].BioAr" value="@RV("Suite","BioAr")" class="form-control" placeholder="Bio (Arabic)" /></div>
+                            <div class="col-12"><input name="Rooms[Suite].BioEn" value="@RV("Suite","BioEn")" class="form-control" placeholder="Bio (English)" /></div>
+                        </div>
+                    </div>
+                </div>
+                <hr class="my-3" />
+                <h6 class="fw-bold">Facilities</h6>
+
+                <div id="facWrap" class="vstack gap-2"></div>
+                <button type="button" id="btnAddFac" class="btn btn-outline-primary btn-sm">+ Add facility</button>
+                <div class="form-text">
+                    Saved under <code>Fasilty/&lt;timestamp&gt;</code> with fields <code>{ ID, Name, NameEn, Price }</code>.
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <label class="form-label fw-bold">Bio (Arabic)</label>
+            <textarea name="BioAr" class="form-control" rows="2">@Model.BioAr</textarea>
+        </div>
+        <div class="col-12">
+            <label class="form-label fw-bold">Bio (English)</label>
+            <textarea name="BioEn" class="form-control" rows="2">@Model.BioEn</textarea>
+        </div>
+
+        <div class="col-12">
+            <label class="form-label fw-bold">Additionals</label>
+            <textarea name="additionals" class="form-control" rows="2">@Model.additionals</textarea>
+        </div>
+        <div class="col-12">
+            <label class="form-label fw-bold">Room services</label>
+            <textarea name="roomServices" class="form-control" rows="2">@Model.roomServices</textarea>
+        </div>
+
+        <div class="col-12 mt-2 d-flex gap-2">
+            <button class="btn btn-primary px-4" type="submit">Save changes</button>
+            <a class="btn btn-outline-secondary" href="@Url.Action("Details","Estates", new {cat=Model.Category,id=Model.EstateID})">Cancel</a>
+        </div>
+    }
+</div>
+
+@section Scripts{
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // ------- Cities -------
+        const CC = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(cc));
+        const countrySel = document.getElementById('Country');
+        const citySel = document.getElementById('City');
+
+        function fillCities(ctry, selected){
+            const list = CC[ctry] || [];
+            citySel.innerHTML = "";
+            if (!list.length){
+                const o=document.createElement('option');
+                o.value=""; o.textContent="Select a country first";
+                citySel.appendChild(o);
+                return;
+            }
+            list.forEach(c=>{
+                const o=document.createElement('option');
+                o.textContent=c; o.value=c;
+                if (c === selected) o.selected = true;
+                citySel.appendChild(o);
+            });
+        }
+        fillCities('@Model.Country', '@Model.City');
+        countrySel.addEventListener('change', e => fillCities(e.target.value, ''));
+
+        // ------- Map (improved geolocation + optional search) -------
+      const latStr = "@((Model != null && Model.Lat.HasValue)
+    ? Model.Lat.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")";
+const lonStr = "@((Model != null && Model.Lon.HasValue)
+    ? Model.Lon.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")";
+
+        function safeNum(s, def) {
+            const n = parseFloat(String(s || "").replace(',', '.'));
+            return Number.isFinite(n) ? n : def;
+        }
+
+        const lat0 = safeNum(latStr, 24.7136);
+        const lon0 = safeNum(lonStr, 46.6753);
+
+        const map = L.map('map').setView([lat0, lon0], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+        let marker = L.marker([lat0, lon0], { draggable: true }).addTo(map);
+
+        const latBox = document.getElementById('LatBox');
+        const lonBox = document.getElementById('LonBox');
+
+        function setBoxes(p) {
+            latBox.value = Number(p.lat).toFixed(6);
+            lonBox.value = Number(p.lng).toFixed(6);
+        }
+        function setMarker(p, zoom){
+            marker.setLatLng(p);
+            if (zoom) map.setView([p.lat, p.lng], zoom);
+            setBoxes(p);
+        }
+        setBoxes({ lat: lat0, lng: lon0 });
+
+        marker.on('dragend', e => setBoxes(e.target.getLatLng()));
+        map.on('click', e => { marker.setLatLng(e.latlng); setBoxes(e.latlng); });
+
+        setTimeout(() => map.invalidateSize(), 200);
+
+        // Buttons
+        const btnUseLocation  = document.getElementById('btnUseLocation');
+        const btnCenterInputs = document.getElementById('btnCenterInputs');
+
+        // --- Better "Use my location": watchPosition + accuracy circle ---
+        let accCircle = null, watchId = null, attempts = 0;
+        function stopWatch(){ if (watchId != null){ navigator.geolocation.clearWatch(watchId); watchId = null; } }
+
+        function onGeoSuccess(pos){
+            attempts++;
+            const { latitude:lat, longitude:lng, accuracy } = pos.coords;
+
+            if (!accCircle) accCircle = L.circle([lat,lng], { radius: accuracy }).addTo(map);
+            accCircle.setLatLng([lat,lng]).setRadius(accuracy);
+
+            setMarker({ lat, lng }, attempts === 1 ? 16 : null);
+
+            if ((accuracy && accuracy <= 25) || attempts >= 5) stopWatch();
+        }
+        function onGeoError(err){
+            stopWatch();
+            alert('Unable to get a precise location. You can click the map or type coordinates.\nReason: ' + err.message);
+        }
+
+        // Improved "Use my location" — refines accuracy and handles permission states
+        async function useMyLocation() {
+            if (!('geolocation' in navigator)) {
+                alert('Geolocation not supported by this browser.');
+                return;
+            }
+
+            // Check permission so we can tell the user how to fix it if blocked
+            let permState = 'prompt';
+            try {
+                if (navigator.permissions && navigator.permissions.query) {
+                    const p = await navigator.permissions.query({ name: 'geolocation' });
+                    permState = p.state; // 'granted' | 'prompt' | 'denied'
+                }
+            } catch (_) { }
+
+            if (permState === 'denied') {
+                alert(
+                    'Location permission is blocked for this site.\n\n' +
+                    'Fix: click the lock icon in the address bar → Site settings → Location → Allow,\n' +
+                    'then reload this page and try again.'
+                );
+                return;
+            }
+
+            // Watch for a few seconds to let the browser refine accuracy
+            const opts = { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 };
+            let best = null; // keep best (lowest) accuracy
+            const watchId = navigator.geolocation.watchPosition(
+                pos => {
+                    const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    const acc = pos.coords.accuracy || 99999; // meters
+
+                    if (!best || acc < best.acc) {
+                        best = { ...p, acc };
+                        map.setView([p.lat, p.lng], 17);
+                        marker.setLatLng(p);
+                        setBoxes(p);
+                    }
+
+                    // Stop early if we already have a solid fix
+                    if (acc <= 25) {
+                        try { navigator.geolocation.clearWatch(watchId); } catch (_) { }
+                    }
+                },
+                err => {
+                    alert(
+                        'Could not get a precise location: ' + err.message +
+                        '\n\nTips:\n• Turn on GPS/location services and Wi-Fi\n' +
+                        '• Allow Location for this site (lock icon → Site settings)\n' +
+                        '• Try being near a window/outdoors'
+                    );
+                },
+                opts
+            );
+
+            // Safety stop after 15s so we don’t watch forever on desktops
+            setTimeout(() => { try { navigator.geolocation.clearWatch(watchId); } catch (_) { } }, 15000);
+        }
+
+        // hook the button
+        btnUseLocation && btnUseLocation.addEventListener('click', useMyLocation);
+
+        if (btnCenterInputs) {
+            btnCenterInputs.addEventListener('click', () => {
+                const a = safeNum(latBox.value, lat0);
+                const b = safeNum(lonBox.value, lon0);
+                setMarker({ lat: a, lng: b }, 15);
+            });
+        }
+
+        // --- Optional "Go" search (add inputs in markup if you want) ---
+        // If you add: <input id="addrBox"> and <button id="btnSearch">Go</button> in the map toolbar,
+        // this will auto-enable address / google maps url / "lat,lon" search.
+        const addrBox = document.getElementById('addrBox');
+        const btnSearch = document.getElementById('btnSearch');
+
+        async function geocode(q){
+            const m = q.trim().match(/(-?\d+(\.\d+)?)\s*,\s*(-?\d+(\.\d+)?)/);
+            if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[3]) };
+
+            try{
+                const u = new URL(q);
+                const qp = u.searchParams.get('q');
+                if (qp){
+                    const mm = qp.match(/(-?\d+(\.\d+)?)\s*,\s*(-?\d+(\.\d+)?)/);
+                    if (mm) return { lat: parseFloat(mm[1]), lng: parseFloat(mm[3]) };
+                }
+            } catch(_) { /* not a URL */ }
+
+            const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&q=' + encodeURIComponent(q);
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            const arr = await res.json();
+            if (Array.isArray(arr) && arr.length){
+                return { lat: parseFloat(arr[0].lat), lng: parseFloat(arr[0].lon) };
+            }
+            throw new Error('Not found');
+        }
+
+        if (btnSearch && addrBox){
+            btnSearch.addEventListener('click', async () => {
+                if (!addrBox.value) return;
+                try{
+                    const p = await geocode(addrBox.value);
+                    setMarker(p, 17);
+                    if (accCircle) { accCircle.setLatLng([p.lat, p.lng]).setRadius(0); }
+                } catch(e){
+                    alert('Could not find that location. Try "24.7136, 46.6753" or paste a Google Maps link.');
+                }
+            });
+        }
+
+        // ------- Type-driven UI (Restaurant/Hotel + hide Entry/Sessions for Hotel) -------
+        const typeSel      = document.getElementById('TypeSel');
+        const restPanel    = document.getElementById('restTypes');
+        const hotelWrap    = document.getElementById('hotelWrap');
+        const entryWrap    = document.getElementById('entryWrap');
+        const sessionsWrap = document.getElementById('sessionsWrap'); // ensure your Sessions container has this id
+
+        function updatePanels(){
+            const isHotel = (typeSel.value === "1");
+            if (restPanel)  restPanel.style.display  = (typeSel.value === "3") ? "" : "none";
+            if (hotelWrap)  hotelWrap.style.display  = isHotel ? "" : "none";
+            if (entryWrap)  entryWrap.style.display  = isHotel ? "none" : "";
+            if (sessionsWrap) sessionsWrap.style.display = isHotel ? "none" : "";
+        }
+        typeSel.addEventListener('change', updatePanels);
+        updatePanels(); // init
+
+        // ------- Facilities (Edit) -------
+        const facWrap   = document.getElementById('facWrap');
+        const btnAddFac = document.getElementById('btnAddFac');
+
+        function addFacRow(id = "", ar = "", en = "", price = "") {
+          const key = id || Date.now().toString();
+          const row = document.createElement('div');
+          row.className = 'row g-2 fac-row align-items-end';
+          row.dataset.key = key;
+          row.innerHTML = `
+            <input type="hidden" name="Fasilty[${key}].ID" value="${key}">
+            <div class="col-md-4">
+              <label class="form-label small text-muted">Name (Arabic)</label>
+              <input class="form-control" name="Fasilty[${key}].Name" value="${ar}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small text-muted">Name (English)</label>
+              <input class="form-control" name="Fasilty[${key}].NameEn" value="${en}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small text-muted">Price</label>
+              <input class="form-control" name="Fasilty[${key}].Price" value="${price}">
+            </div>
+            <div class="col-md-1 d-grid">
+              <button type="button" class="btn btn-outline-danger btn-sm"
+                      onclick="this.closest('.fac-row').remove()">×</button>
+            </div>`;
+          facWrap.appendChild(row);
+        }
+
+        // Prefill Fasilty rows from model
+        const FAC = @Html.Raw(
+            Newtonsoft.Json.JsonConvert.SerializeObject(
+                Model.Fasilty ?? new System.Collections.Generic.Dictionary<string, DashBoard.Models.Fasilty>()
+            )
+        );
+        Object.keys(FAC).forEach(k => {
+            const it = FAC[k] || {};
+            addFacRow(k, it.Name || "", it.NameEn || "", it.Price || "");
+        });
+
+        btnAddFac && btnAddFac.addEventListener('click', () => addFacRow());
+
+        // ------- Restaurant types (preselect from hidden) -------
+        let TYPES = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(
+            ViewBag.RestaurantTypes ?? new[]{ new { en="Popular restaurant", ar="مطعم شعبي" } }
+        ));
+        if (!Array.isArray(TYPES) || !TYPES.length) {
+            TYPES = [{ en: "Popular restaurant", ar: "مطعم شعبي" }];
+        }
+
+        const listDiv   = document.getElementById('typesList');
+        const searchBox = document.getElementById('typesSearch');
+        const hidden    = document.getElementById('TypeofRestaurant');
+
+        let selected = new Set((hidden.value || "").split(',').map(s=>s.trim()).filter(Boolean));
+
+        function repaint(filter=""){
+            listDiv.innerHTML = "";
+            const q = (filter || "").trim().toLowerCase();
+            TYPES.forEach(t=>{
+                const en = (t.en || "").toString();
+                const ar = (t.ar || "").toString();
+                if (q && !(en.toLowerCase().includes(q) || ar.toLowerCase().includes(q))) return;
+
+                const id  = "rt-" + en.replace(/\s+/g,"_");
+                const row = document.createElement('div');
+                row.className = "form-check";
+                row.innerHTML = `<input class="form-check-input" type="checkbox" id="${id}" value="${en}">
+                                 <label class="form-check-label" for="${id}">${en} — ${ar}</label>`;
+
+                const cb = row.querySelector('input');
+                cb.checked = selected.has(en);
+                cb.addEventListener('change', e=>{
+                    if (e.target.checked) selected.add(en); else selected.delete(en);
+                    hidden.value = Array.from(selected).join(',');
+                });
+
+                listDiv.appendChild(row);
+            });
+        }
+        if (searchBox) searchBox.addEventListener('input', e => repaint(e.target.value));
+        repaint();
+    });
+    </script>
+    <script>
+        // Function to toggle "Valet with fees" visibility
+        function toggleValetFees() {
+            const hasValet = document.getElementById('hv');
+            const valetWithFeesDiv = document.getElementById('vwf').closest('.col-md-3');
+
+            if (hasValet.checked) {
+                valetWithFeesDiv.style.display = 'block';
+            } else {
+                document.getElementById('vwf').checked = false;
+                valetWithFeesDiv.style.display = 'none';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Attach change event
+            document.getElementById('hv').addEventListener('change', toggleValetFees);
+
+            // Run on load (handles edit mode pre-checked state)
+            toggleValetFees();
+        });
+    </script>
+}

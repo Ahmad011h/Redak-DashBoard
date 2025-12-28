@@ -1,0 +1,31 @@
+﻿@{
+    ViewBag.Title = "Settings";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="card p-3 p-md-4 shadow-sm">
+    <h3 class="mb-3">Settings</h3>
+
+    <div class="alert alert-danger">
+        <strong>Delete account</strong><br />
+        This will permanently delete your account, all your estates (Restaurant, Coffee, Hottel),
+        all posts, and access PINs. This cannot be undone.
+    </div>
+
+    @using (Html.BeginForm("DeleteAccount", "Settings", FormMethod.Post, new { id = "deleteForm", @class = "d-inline" }))
+    {
+        @Html.AntiForgeryToken()
+        <button type="button" id="btnAskDelete" class="btn btn-danger">
+            Delete my account
+        </button>
+        <a href="@Url.Action("Index","Home")" class="btn btn-outline-secondary ms-2">Cancel</a>
+    }
+</div>
+
+@section Scripts{
+    <script>
+document.getElementById('btnAskDelete').addEventListener('click', function () {
+    var ok = confirm('Are you sure you want to permanently delete your account and all data?');
+    if (ok) document.getElementById('deleteForm').submit();
+});
+    </script>
+}
